@@ -1,18 +1,19 @@
 { inputs, ... }:
+let
+  importDir =
+    dir:
+    map (f: dir + "/${f}") (
+      builtins.filter (f: builtins.match ".*\\.nix" f != null) (builtins.attrNames (builtins.readDir dir))
+    );
+in
 {
   imports = [
     inputs.sops-nix.homeManagerModules.sops
     ./packages.nix
-    ./shell.nix
-    ./git.nix
-    ./neovim.nix
-    ./wezterm.nix
-    ./gpg.nix
-    ./gc.nix
-    ./ghostty.nix
     ./agent-skills.nix
     ./home-private.nix
-  ];
+  ]
+  ++ importDir ./packages;
 
   xdg.enable = true;
 

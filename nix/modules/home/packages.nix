@@ -13,7 +13,6 @@
         curl
         fzf
         jq
-        pure-prompt
         ripgrep
         tree
         unzip
@@ -24,12 +23,10 @@
         ghalint
         gh
         ghq
-        git
         actionlint
         betterleaks
         devenv
         pinact
-        tig
 
         # Languages
         clang

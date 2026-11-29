@@ -1,50 +1,16 @@
 { inputs, ... }:
-
+let
+  importSkills = map (f: ./skills + "/${f}") (
+    builtins.filter (f: builtins.match ".*\\.nix" f != null) (
+      builtins.attrNames (builtins.readDir ./skills)
+    )
+  );
+in
 {
-  imports = [ inputs.agent-skills.homeManagerModules.default ];
+  imports = [ inputs.agent-skills.homeManagerModules.default ] ++ importSkills;
 
   programs.agent-skills = {
     enable = true;
-
-    sources = {
-      mattEngineering = {
-        input = "mattpocock-skills";
-        subdir = "skills/engineering";
-      };
-      mattInProgress = {
-        input = "mattpocock-skills";
-        subdir = "skills/in-progress";
-      };
-      mattMisc = {
-        input = "mattpocock-skills";
-        subdir = "skills/misc";
-      };
-      mattProductivity = {
-        input = "mattpocock-skills";
-        subdir = "skills/productivity";
-      };
-      natural-japanese = {
-        input = "natural-japanese";
-        subdir = "skills";
-      };
-      security-audit = {
-        input = "security-audit-skill";
-        subdir = "skills";
-      };
-    };
-
-    skills = {
-      enable = [
-        "natural-japanese"
-        "security-audit"
-      ];
-      enableAll = [
-        "mattEngineering"
-        "mattInProgress"
-        "mattMisc"
-        "mattProductivity"
-      ];
-    };
 
     targets.agents = {
       enable = true;
