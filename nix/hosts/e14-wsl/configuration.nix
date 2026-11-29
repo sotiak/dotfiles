@@ -27,7 +27,7 @@
     ];
     trusted-users = [
       "root"
-      "sk"
+      "sotiak"
     ];
     substituters = [
       "https://cache.nixos.org"
@@ -43,14 +43,14 @@
 
   wsl = {
     enable = true;
-    defaultUser = "sk";
+    defaultUser = "sotiak";
 
     interop = {
       register = true;
     };
 
     wslConf = {
-      user.default = "sk";
+      user.default = "sotiak";
       boot = {
         systemd = true;
         # WSL's protectBinfmt overrides systemd-binfmt, which wipes
@@ -79,9 +79,9 @@
 
   services.paseo = {
     enable = true;
-    user = "sk";
+    user = "sotiak";
     group = "users";
-    dataDir = "${config.users.users.sk.home}/.paseo";
+    dataDir = "${config.users.users.sotiak.home}/.paseo";
     inheritUserEnvironment = true;
     package = inputs.paseo.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
       npmDepsHash = "sha256-SZV3WTKLb+JhxWNo/jWyx+2sipzfL93YbbqQSihd3Wo=";
@@ -96,8 +96,9 @@
   # VSCode remote server support
   programs.nix-ld.enable = true;
 
-  users.users.sk = {
+  users.users.sotiak = {
     isNormalUser = true;
+    home = "/home/sotiak";
     extraGroups = [
       "wheel"
       "docker"

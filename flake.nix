@@ -1,5 +1,5 @@
 {
-  description = "Home Manager configuration of sk";
+  description = "Home Manager configurations";
 
   nixConfig = {
     extra-substituters = [
@@ -102,7 +102,7 @@
         modules = [ ./nix/hosts/e14-wsl/configuration.nix ];
       };
 
-      homeConfigurations."sk@e14-wsl" = home-manager.lib.homeManagerConfiguration {
+      homeConfigurations."sotiak@e14-wsl" = home-manager.lib.homeManagerConfiguration {
         pkgs = linuxPkgs;
         extraSpecialArgs = { inherit inputs self; };
         modules = [ ./nix/hosts/e14-wsl/home-configuration.nix ];

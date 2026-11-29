@@ -15,8 +15,8 @@ in
   ];
 
   home = {
-    username = "sk";
-    homeDirectory = "/home/sk";
+    username = "sotiak";
+    homeDirectory = "/home/sotiak";
     stateVersion = "26.05";
 
     # win32yank.exe for the Neovim clipboard integration
