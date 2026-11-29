@@ -10,8 +10,7 @@ let
 in
 {
   imports = [
-    ../../../../modules/home/home-shared.nix
-    ../../../../modules/home/home-private.nix
+    ../../../../modules/home/default.nix
     ../../../../modules/home/opencode.nix
   ];
 
