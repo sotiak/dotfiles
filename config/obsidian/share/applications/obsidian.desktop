@@ -1,9 +1,0 @@
-[Desktop Entry]
-Name=Obsidian
-Exec=/opt/obsidian/Obsidian.AppImage %u
-Terminal=false
-Type=Application
-Icon=obsidian
-StartupWMClass=obsidian
-Categories=Office;
-MimeType=text/html;x-scheme-handler/obsidian;

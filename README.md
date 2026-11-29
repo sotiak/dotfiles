@@ -64,7 +64,6 @@ Flake structure: [numtide/blueprint](https://numtide.github.io/blueprint/main/)
 - `nix/packages/`: locally defined packages.
 - `nix/`: Blueprint formatter and development shell definitions.
 
-- `bootstrap/`: Initial setup scripts for tools that remain outside Home Manager.
 - `config/`: Source files linked into platform config locations by Home Manager and mise.
 - `docs/`: Operational notes for manual procedures.
 - `keys/`: Public key material that is safe to keep in the repository.
