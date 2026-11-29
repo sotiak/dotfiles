@@ -35,7 +35,7 @@ jobs:
       run: |
         set -euo pipefail
 
-        nix eval --raw '.#legacyPackages."x86_64-linux".homeConfigurations."sk@wsl".activationPackage.drvPath'
+        nix eval --raw '.#homeConfigurations."sk@wsl".activationPackage.drvPath'
   # Manual full build for profiles that may require slow package builds.
   # Also uploads the materialized home-files artifacts for each profile.
   build:
@@ -62,9 +62,9 @@ jobs:
         authToken: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' && secrets.CACHIX_AUTH_TOKEN || '' }}
         skipPush: ${{ github.event_name != 'push' || github.ref != 'refs/heads/master' }}
     - name: Build activation package
-      run: nix build '.#legacyPackages."x86_64-linux".homeConfigurations."${{ matrix.profile }}".activationPackage'
+      run: nix build '.#homeConfigurations."${{ matrix.profile }}".activationPackage'
     - name: Build home-files
-      run: nix build --out-link "home-files-${{ matrix.profile }}" '.#legacyPackages."x86_64-linux".homeConfigurations."${{ matrix.profile }}".config.home-files'
+      run: nix build --out-link "home-files-${{ matrix.profile }}" '.#homeConfigurations."${{ matrix.profile }}".config.home-files'
     - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: home-files-${{ matrix.profile }}
@@ -91,4 +91,4 @@ jobs:
         authToken: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' && secrets.CACHIX_AUTH_TOKEN || '' }}
         skipPush: ${{ github.event_name != 'push' || github.ref != 'refs/heads/master' }}
     - name: Build Intel Mac activation package
-      run: nix build --no-link '.#legacyPackages."x86_64-darwin".homeConfigurations."sk@mbp-a2159".activationPackage'
+      run: nix build --no-link '.#homeConfigurations."sk@mbp-a2159".activationPackage'

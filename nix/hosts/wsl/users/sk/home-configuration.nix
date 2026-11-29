@@ -1,8 +1,7 @@
 {
   config,
-  flake,
+  inputs,
   lib,
-  perSystem,
   pkgs,
   ...
 }:
@@ -11,12 +10,14 @@ let
 in
 {
   imports = [
-    flake.homeModules."home-shared"
-    flake.homeModules."home-private"
-    flake.homeModules."opencode"
+    ../../../../modules/home/home-shared.nix
+    ../../../../modules/home/home-private.nix
+    ../../../../modules/home/opencode.nix
   ];
 
   home = {
+    username = "sk";
+    homeDirectory = "/home/sk";
     stateVersion = "26.05";
 
     # win32yank.exe for the Neovim clipboard integration
@@ -45,10 +46,10 @@ in
   programs.chromium.enable = true;
 
   home.packages = with pkgs; [
-    perSystem.llm-agents.dsh
-    perSystem.self.agent-browser
-    perSystem.self.gemini-cli
-    perSystem.self.mo
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.dsh
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.agent-browser
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.gemini-cli
+    (callPackage ../../../../packages/mo { })
     opencodeTelemetry
     usbutils
   ];
@@ -71,7 +72,9 @@ in
       };
 
       Service = {
-        ExecStart = "${perSystem.llm-agents.dsh}/bin/dsh web --host 127.0.0.1 --port 3080 --no-open";
+        ExecStart = "${
+          inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.dsh
+        }/bin/dsh web --host 127.0.0.1 --port 3080 --no-open";
         Restart = "on-failure";
       };
 

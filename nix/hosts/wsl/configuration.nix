@@ -1,9 +1,6 @@
 {
   config,
-  flake,
-  hostName,
   inputs,
-  perSystem,
   pkgs,
   ...
 }:
@@ -12,7 +9,7 @@
   imports = [
     inputs.nixos-wsl.nixosModules.default
     inputs.paseo.nixosModules.default
-    flake.nixosModules.private
+    ../../modules/nixos/private.nix
   ];
 
   system.stateVersion = "26.05";
@@ -86,7 +83,7 @@
     group = "users";
     dataDir = "${config.users.users.sk.home}/.paseo";
     inheritUserEnvironment = true;
-    package = perSystem.paseo.default.override {
+    package = inputs.paseo.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
       npmDepsHash = "sha256-SZV3WTKLb+JhxWNo/jWyx+2sipzfL93YbbqQSihd3Wo=";
     };
   };

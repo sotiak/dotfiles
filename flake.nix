@@ -20,10 +20,6 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     # Nixpkgs 26.11 dropped x86_64-darwin; keep the Intel Mac on its final supported release.
     nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
-    blueprint = {
-      url = "github:numtide/blueprint";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -42,7 +38,6 @@
       url = "github:cachix/git-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    flake-utils.url = "github:numtide/flake-utils";
     treefmt = {
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -77,47 +72,58 @@
   };
 
   outputs =
-    inputs:
+    inputs@{
+      self,
+      nixpkgs,
+      nixpkgs-darwin,
+      home-manager,
+      home-manager-darwin,
+      ...
+    }:
     let
-      linux = inputs.blueprint {
-        inherit inputs;
-        prefix = "nix/";
-        systems = [ "x86_64-linux" ];
-      };
-      darwinInputs = inputs // {
-        nixpkgs = inputs.nixpkgs-darwin;
-        home-manager = inputs.home-manager-darwin;
-      };
-      darwin = inputs.blueprint {
-        inputs = darwinInputs;
-        prefix = "nix/darwin/";
-        systems = [ "x86_64-darwin" ];
-      };
-      devShells =
-        inputs.flake-utils.lib.eachSystem
-          [
-            "x86_64-linux"
-            "x86_64-darwin"
-          ]
-          (
-            system:
-            let
-              systemInputs = if system == "x86_64-darwin" then darwinInputs else inputs;
-              pkgs = systemInputs.nixpkgs.legacyPackages.${system};
-              perSystem = {
-                self.formatter = import ./nix/formatter.nix {
-                  inputs = systemInputs;
-                  inherit pkgs;
-                };
-              };
-            in
-            {
-              devShells.default = import ./nix/devshell.nix {
-                inputs = systemInputs;
-                inherit perSystem pkgs system;
-              };
-            }
-          );
+      linuxSystem = "x86_64-linux";
+      darwinSystem = "x86_64-darwin";
+      linuxPkgs = nixpkgs.legacyPackages.${linuxSystem};
+      darwinPkgs = nixpkgs-darwin.legacyPackages.${darwinSystem};
+
+      mkDevShell =
+        system: pkgs:
+        import ./nix/devshell.nix {
+          inherit inputs pkgs system;
+          formatter = import ./nix/formatter.nix {
+            inherit inputs pkgs;
+          };
+        };
     in
-    inputs.nixpkgs.lib.recursiveUpdate (inputs.nixpkgs.lib.recursiveUpdate linux darwin) devShells;
+    {
+      nixosConfigurations.wsl = nixpkgs.lib.nixosSystem {
+        system = linuxSystem;
+        specialArgs = { inherit inputs self; };
+        modules = [ ./nix/hosts/wsl/configuration.nix ];
+      };
+
+      homeConfigurations."sk@wsl" = home-manager.lib.homeManagerConfiguration {
+        pkgs = linuxPkgs;
+        extraSpecialArgs = { inherit inputs self; };
+        modules = [ ./nix/hosts/wsl/users/sk/home-configuration.nix ];
+      };
+
+      homeConfigurations."sk@mbp-a2159" = home-manager-darwin.lib.homeManagerConfiguration {
+        pkgs = darwinPkgs;
+        extraSpecialArgs = { inherit inputs self; };
+        modules = [ ./nix/hosts/mbp-a2159/users/sk/home-configuration.nix ];
+      };
+
+      devShells.${linuxSystem}.default = mkDevShell linuxSystem linuxPkgs;
+      devShells.${darwinSystem}.default = mkDevShell darwinSystem darwinPkgs;
+
+      formatter.${linuxSystem} = import ./nix/formatter.nix {
+        inherit inputs;
+        pkgs = linuxPkgs;
+      };
+      formatter.${darwinSystem} = import ./nix/formatter.nix {
+        inherit inputs;
+        pkgs = darwinPkgs;
+      };
+    };
 }

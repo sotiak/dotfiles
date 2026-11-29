@@ -1,8 +1,6 @@
 {
   config,
-  flake,
   inputs,
-  perSystem,
   pkgs,
   ...
 }:
@@ -10,7 +8,7 @@
 {
   imports = [
     inputs.sops-nix.homeManagerModules.sops
-    flake.homeModules."agent-skills"
+    ./agent-skills.nix
   ];
 
   xdg.enable = true;
@@ -59,7 +57,7 @@
         ffmpeg
       ])
       # Pi's official flake also builds for Intel macOS, unlike llm-agents.nix.
-      ++ [ perSystem.pi.default ];
+      ++ [ inputs.pi.packages.${pkgs.stdenv.hostPlatform.system}.default ];
 
     sessionVariables = {
       LC_MESSAGES = "en_US.UTF-8";
@@ -169,7 +167,7 @@
     defaultCacheTtl = 34560000;
     maxCacheTtl = 34560000;
     extraConfig = ''
-      pinentry-program ${pkgs.lib.getExe perSystem.self.pinentry}
+      pinentry-program ${pkgs.lib.getExe (pkgs.callPackage ../../packages/pinentry { })}
     '';
   };
 

@@ -56,13 +56,10 @@ sudo nixos-rebuild switch --flake .#wsl
 
 ## Structure / Tech Stack
 
-Flake structure: [numtide/blueprint](https://numtide.github.io/blueprint/main/)
-
-- `nix/hosts/`: Linux host configurations and standalone Home Manager users, following Blueprint's folder structure.
-- `nix/darwin/`: Intel Mac Blueprint root, isolated to use the final Nixpkgs/Home Manager releases that support `x86_64-darwin`.
+- `nix/hosts/`: NixOS host configurations and standalone Home Manager users.
 - `nix/modules/`: shared and private-only Home Manager modules, plus reusable NixOS modules.
 - `nix/packages/`: locally defined packages.
-- `nix/`: Blueprint formatter and development shell definitions.
+- `nix/`: formatter and development shell definitions.
 
 - `config/`: Source files linked into platform config locations by Home Manager and mise.
 - `docs/`: Operational notes for manual procedures.

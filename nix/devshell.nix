@@ -1,6 +1,6 @@
 {
+  formatter,
   inputs,
-  perSystem,
   pkgs,
   system,
   ...
@@ -10,7 +10,7 @@ let
   # git-hooks currently omits x86_64-darwin from its flake outputs.
   git-hooks =
     inputs.git-hooks.lib.${system} or (import (inputs.git-hooks.outPath + "/nix") {
-      nixpkgs = inputs.nixpkgs.outPath;
+      nixpkgs = pkgs.path;
       inherit system;
       isFlakes = true;
     });
@@ -42,7 +42,7 @@ let
       };
       treefmt = {
         enable = true;
-        package = perSystem.self.formatter;
+        package = formatter;
       };
     };
   };
