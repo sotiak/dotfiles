@@ -7,6 +7,7 @@
 }:
 let
   opencodeTelemetry = pkgs.callPackage ./opencode-telemetry.nix { };
+  llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
 in
 {
   imports = [
@@ -45,13 +46,18 @@ in
   programs.chromium.enable = true;
 
   home.packages = with pkgs; [
-    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.dsh
-    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.agent-browser
-    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.gemini-cli
+    llmAgents.dsh
+    llmAgents.agent-browser
+    llmAgents.gemini-cli
+    llmAgents.skills
     (callPackage ../../packages/mo { })
     opencodeTelemetry
     usbutils
   ];
+
+  # The packaged skill always matches the installed CLI.
+  home.file.".agents/skills/agent-browser".source =
+    "${llmAgents.agent-browser}/share/agent-browser/skills/agent-browser";
 
   systemd.user.services = {
     opencode-telemetry = {
@@ -71,9 +77,7 @@ in
       };
 
       Service = {
-        ExecStart = "${
-          inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.dsh
-        }/bin/dsh web --host 127.0.0.1 --port 3080 --no-open";
+        ExecStart = "${llmAgents.dsh}/bin/dsh web --host 127.0.0.1 --port 3080 --no-open";
         Restart = "on-failure";
       };
 

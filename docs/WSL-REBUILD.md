@@ -134,6 +134,21 @@ nix-shell -p home-manager --run \
 
 以降は HM のプロファイルに入った `home-manager` で切り替えられる。
 
+### Agent Skills
+
+`agent-browser` の skill は HM がパッケージ同梱のものをリンクする。手動で `skills add agent-browser` はしない。
+
+`modern-web-guidance` は `skills` CLI でグローバルに入れる。`skills` 自体は llm-agents.nix から HM に入る。
+
+```bash
+skills add GoogleChrome/modern-web-guidance \
+  -g -a claude-code codex opencode -s modern-web-guidance -y
+
+skills update modern-web-guidance -g
+```
+
+グローバルの lock は `~/.local/state/skills/.skill-lock.json`。stable な mattpocock / natural-japanese / security-audit は HM 管理なので、`skills update -g` でまとめて更新せず、対象を指定する。
+
 ## 6. 秘密情報と認証の復元
 
 ```bash
