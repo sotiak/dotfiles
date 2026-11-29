@@ -105,13 +105,13 @@
       homeConfigurations."sk@wsl" = home-manager.lib.homeManagerConfiguration {
         pkgs = linuxPkgs;
         extraSpecialArgs = { inherit inputs self; };
-        modules = [ ./nix/hosts/wsl/users/sk/home-configuration.nix ];
+        modules = [ ./nix/hosts/wsl/home-configuration.nix ];
       };
 
       homeConfigurations."sk@mbp-a2159" = home-manager-darwin.lib.homeManagerConfiguration {
         pkgs = darwinPkgs;
         extraSpecialArgs = { inherit inputs self; };
-        modules = [ ./nix/hosts/mbp-a2159/users/sk/home-configuration.nix ];
+        modules = [ ./nix/hosts/mbp-a2159/home-configuration.nix ];
       };
 
       devShells.${linuxSystem}.default = mkDevShell linuxSystem linuxPkgs;

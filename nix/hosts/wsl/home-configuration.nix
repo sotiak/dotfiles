@@ -10,8 +10,8 @@ let
 in
 {
   imports = [
-    ../../../../modules/home/default.nix
-    ../../../../modules/home/opencode.nix
+    ../../modules/home/default.nix
+    ../../modules/home/opencode.nix
   ];
 
   home = {
@@ -39,7 +39,7 @@ in
       [gpg]
         program = /mnt/c/Program Files/GnuPG/bin/gpg.exe
     '';
-    "zsh/wsl.zsh".source = ../../../../../config/zsh/wsl.zsh;
+    "zsh/wsl.zsh".source = ../../../config/zsh/wsl.zsh;
   };
 
   programs.chromium.enable = true;
@@ -48,7 +48,7 @@ in
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.dsh
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.agent-browser
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.gemini-cli
-    (callPackage ../../../../packages/mo { })
+    (callPackage ../../packages/mo { })
     opencodeTelemetry
     usbutils
   ];
