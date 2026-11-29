@@ -325,8 +325,8 @@ if is_wsl then
   }
 end
 
--- Linux: disable IME when switch to INSERT mode
-if vim.fn.has("unix") and not is_wsl then
+-- Linux: disable IME when leaving INSERT mode
+if vim.fn.has("linux") == 1 and not is_wsl then
   vim.api.nvim_create_autocmd("InsertLeave", {
     command = "call system('fcitx5-remote -c')",
   })
