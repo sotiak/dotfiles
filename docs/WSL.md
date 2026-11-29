@@ -1,5 +1,7 @@
 # WSL
 
+WSL 自体を作り直す場合は [WSL-REBUILD.md](WSL-REBUILD.md) を参照。
+
 WSL では、用途ごとに経路を分ける。
 
 | 用途 | 経路 | YubiKey |
@@ -76,7 +78,7 @@ ssh monitoring-01
 ```
 
 - `tailscale status` で tailnet のホストを確認する
-- Tailscale の ACL が許可するユーザーで入る。`sk` が拒否される場合は `root` など ACL のユーザーを使う
+- Tailscale の ACL が許可するユーザーで入る。`sotiak` が拒否される場合は `root` など ACL のユーザーを使う
 - `SSH_AUTH_SOCK` は設定しない。`ssh-add -l` は「no agent」で正常
 
 ## YubiKey 5 NFC

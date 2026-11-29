@@ -82,7 +82,7 @@ sops --decrypt secrets/example.yaml
 ## Tailscale SSH が拒否される
 
 ```
-tailscale: tailnet policy does not permit you to SSH as user "sk"
+tailscale: tailnet policy does not permit you to SSH as user "sotiak"
 ```
 
 Tailscale の ACL が許可するユーザーで入る。
