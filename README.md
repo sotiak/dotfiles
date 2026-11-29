@@ -58,9 +58,8 @@ sudo nixos-rebuild switch --flake .#e14-wsl
 
 ## Structure / Tech Stack
 
-- `nix/hosts/`: NixOS host configurations and standalone Home Manager users.
-- `nix/modules/`: shared and private-only Home Manager modules, plus reusable NixOS modules.
-- `nix/packages/`: locally defined packages.
+- `nix/hosts/<host>/`: host identity, NixOS modules, and host-only Home Manager packages.
+- `nix/modules/home/`: shared Home Manager packages and skills. Each `packages/<tool>.nix` is one lifecycle.
 - `nix/`: formatter and development shell definitions.
 
 - `config/`: Source files linked into platform config locations by Home Manager and mise.
