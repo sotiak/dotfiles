@@ -96,16 +96,16 @@
         };
     in
     {
-      nixosConfigurations.wsl = nixpkgs.lib.nixosSystem {
+      nixosConfigurations."e14-wsl" = nixpkgs.lib.nixosSystem {
         system = linuxSystem;
         specialArgs = { inherit inputs self; };
-        modules = [ ./nix/hosts/wsl/configuration.nix ];
+        modules = [ ./nix/hosts/e14-wsl/configuration.nix ];
       };
 
-      homeConfigurations."sk@wsl" = home-manager.lib.homeManagerConfiguration {
+      homeConfigurations."sk@e14-wsl" = home-manager.lib.homeManagerConfiguration {
         pkgs = linuxPkgs;
         extraSpecialArgs = { inherit inputs self; };
-        modules = [ ./nix/hosts/wsl/home-configuration.nix ];
+        modules = [ ./nix/hosts/e14-wsl/home-configuration.nix ];
       };
 
       homeConfigurations."sk@mbp-a2159" = home-manager-darwin.lib.homeManagerConfiguration {

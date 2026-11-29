@@ -22,7 +22,7 @@ mise bootstrap --only dotfiles
 Deliver dotfiles.
 
 ```plaintext
-home-manager switch --experimental-features "nix-command flakes" --flake ~/dotfiles#sk@wsl
+home-manager switch --experimental-features "nix-command flakes" --flake ~/dotfiles#sk@e14-wsl
 ```
 
 For an Intel Mac, use the `sk@mbp-a2159` profile. Accept the flake's cache configuration so Nix can use Cachix:
@@ -51,7 +51,7 @@ Clone, bootstrapping.
 ```plaintext
 nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#git -c git clone https://github.com/sotiak/dotfiles
 cd dotfiles
-sudo nixos-rebuild switch --flake .#wsl
+sudo nixos-rebuild switch --flake .#e14-wsl
 ```
 
 ## Structure / Tech Stack

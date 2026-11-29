@@ -35,7 +35,7 @@ jobs:
       run: |
         set -euo pipefail
 
-        nix eval --raw '.#homeConfigurations."sk@wsl".activationPackage.drvPath'
+        nix eval --raw '.#homeConfigurations."sk@e14-wsl".activationPackage.drvPath'
   # Manual full build for profiles that may require slow package builds.
   # Also uploads the materialized home-files artifacts for each profile.
   build:
@@ -46,7 +46,7 @@ jobs:
     strategy:
       matrix:
         profile:
-        - sk@wsl
+        - sk@e14-wsl
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
