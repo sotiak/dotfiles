@@ -45,6 +45,28 @@ in
 
   programs.chromium.enable = true;
 
+  programs.agent-skills = {
+    sources = {
+      modern-web-guidance = {
+        input = "modern-web-guidance";
+        subdir = "skills/modern-web-guidance";
+      };
+      agent-browser = {
+        path = "${llmAgents.agent-browser}/share/agent-browser";
+        subdir = "skills";
+      };
+    };
+
+    skills.enable = lib.mkAfter [
+      "modern-web-guidance"
+      "agent-browser"
+    ];
+
+    targets = {
+      opencode = { };
+    };
+  };
+
   home.packages = with pkgs; [
     llmAgents.dsh
     llmAgents.agent-browser
@@ -54,10 +76,6 @@ in
     opencodeTelemetry
     usbutils
   ];
-
-  # The packaged skill always matches the installed CLI.
-  home.file.".agents/skills/agent-browser".source =
-    "${llmAgents.agent-browser}/share/agent-browser/skills/agent-browser";
 
   systemd.user.services = {
     opencode-telemetry = {

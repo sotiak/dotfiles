@@ -136,18 +136,15 @@ nix-shell -p home-manager --run \
 
 ### Agent Skills
 
-`agent-browser` の skill は HM がパッケージ同梱のものをリンクする。手動で `skills add agent-browser` はしない。
+グローバルの skill は HM がまとめて入れる。
 
-`modern-web-guidance` は `skills` CLI でグローバルに入れる。`skills` 自体は llm-agents.nix から HM に入る。
+- mattpocock / natural-japanese / security-audit
+- modern-web-guidance
+- agent-browser（CLI パッケージ同梱の stub）
 
-```bash
-skills add GoogleChrome/modern-web-guidance \
-  -g -a claude-code codex opencode -s modern-web-guidance -y
+WSL では `.agents/skills` に加えて OpenCode の skill ディレクトリにも同期する。手動の `skills add -g` は不要。`skills` CLI はプロジェクト単位の skill にだけ使う（`-g` を付けない）。
 
-skills update modern-web-guidance -g
-```
-
-グローバルの lock は `~/.local/state/skills/.skill-lock.json`。stable な mattpocock / natural-japanese / security-audit は HM 管理なので、`skills update -g` でまとめて更新せず、対象を指定する。
+更新は `nix flake update`（または update-flake-lock の PR）で行う。
 
 ## 6. 秘密情報と認証の復元
 

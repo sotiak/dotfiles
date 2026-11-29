@@ -207,6 +207,22 @@
         "type": "github"
       }
     },
+    "modern-web-guidance": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795445662,
+        "narHash": "sha256-UfeLMKMpwfOvJgyuyiysQy+ExGnLEJLY1CG/y4uIJHw=",
+        "owner": "GoogleChrome",
+        "repo": "modern-web-guidance",
+        "rev": "2b4aa13a72dd47cd135b06ce5abfccd92e19b24f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "GoogleChrome",
+        "repo": "modern-web-guidance",
+        "type": "github"
+      }
+    },
     "natural-japanese": {
       "flake": false,
       "locked": {
@@ -374,6 +390,7 @@
         "home-manager-darwin": "home-manager-darwin",
         "llm-agents": "llm-agents",
         "mattpocock-skills": "mattpocock-skills",
+        "modern-web-guidance": "modern-web-guidance",
         "natural-japanese": "natural-japanese",
         "nixos-wsl": "nixos-wsl",
         "nixpkgs": "nixpkgs_3",
