@@ -83,15 +83,15 @@ jobs:
         persist-credentials: false
     - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # 31.11.5
       with:
-        # Nixpkgs 26.11 dropped x86_64-darwin. Cachix installs itself from
-        # <nixpkgs>, so the Intel runner needs the 26.05 channel.
-        nix_path: nixpkgs=channel:nixpkgs-26.05-darwin
         extra_nix_config: |
           accept-flake-config = true
-    - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
+    # cachix-action installs Cachix from a pinned nixpkgs that dropped
+    # x86_64-darwin, so the Intel runner uses the GitHub cache instead.
+    - uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
       with:
-        name: sotiak
-        authToken: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' && secrets.CACHIX_AUTH_TOKEN || '' }}
-        skipPush: ${{ github.event_name != 'push' || github.ref != 'refs/heads/master' }}
+        primary-key: nix-${{ runner.os }}-build-${{ hashFiles('flake.lock', '**/*.nix') }}
+        restore-prefixes-first-match: |
+          nix-${{ runner.os }}-build-
+        gc-max-store-size-macos: 5G
     - name: Build Intel Mac activation package
       run: nix build --no-link '.#homeConfigurations."sk@mbp-a2159".activationPackage'
