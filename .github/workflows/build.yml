@@ -35,7 +35,9 @@ jobs:
       run: |
         set -euo pipefail
 
-        nix eval --raw '.#homeConfigurations."sotiak@e14-wsl".activationPackage.drvPath'
+        for profile in sotiak@e14-wsl sotiak@g11-wsl; do
+          nix eval --raw ".#homeConfigurations.\"$profile\".activationPackage.drvPath"
+        done
   # Manual full build for profiles that may require slow package builds.
   # Also uploads the materialized home-files artifacts for each profile.
   build:
@@ -47,6 +49,7 @@ jobs:
       matrix:
         profile:
         - sotiak@e14-wsl
+        - sotiak@g11-wsl
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
@@ -71,27 +74,3 @@ jobs:
         path: home-files-${{ matrix.profile }}/
         if-no-files-found: error
         include-hidden-files: true
-
-  build-mbp-a2159:
-    runs-on: macos-15-intel
-    timeout-minutes: 45
-    permissions:
-      contents: read
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        persist-credentials: false
-    - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # 31.11.5
-      with:
-        extra_nix_config: |
-          accept-flake-config = true
-    # cachix-action installs Cachix from a pinned nixpkgs that dropped
-    # x86_64-darwin, so the Intel runner uses the GitHub cache instead.
-    - uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
-      with:
-        primary-key: nix-${{ runner.os }}-build-${{ hashFiles('flake.lock', '**/*.nix') }}
-        restore-prefixes-first-match: |
-          nix-${{ runner.os }}-build-
-        gc-max-store-size-macos: 5G
-    - name: Build Intel Mac activation package
-      run: nix build --no-link '.#homeConfigurations."sk@mbp-a2159".activationPackage'

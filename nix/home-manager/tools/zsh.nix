@@ -2,7 +2,7 @@
 {
   home.packages = [ pkgs.pure-prompt ];
 
-  xdg.configFile."zsh/rc.zsh".source = ../../../../config/zsh/rc.zsh;
+  xdg.configFile."zsh/rc.zsh".source = ../../../config/zsh/rc.zsh;
 
   programs.zsh = {
     enable = true;
@@ -18,10 +18,6 @@
       ignoreSpace = true;
       share = true;
     };
-
-    envExtra = ''
-      [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
-    '';
 
     initContent = ''
       autoload -Uz promptinit

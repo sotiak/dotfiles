@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ ... }:
 let
   importDir =
     dir:
@@ -8,12 +8,9 @@ let
 in
 {
   imports = [
-    inputs.sops-nix.homeManagerModules.sops
-    ./packages.nix
     ./agent-skills.nix
-    ./home-private.nix
   ]
-  ++ importDir ./packages;
+  ++ importDir ./tools;
 
   xdg.enable = true;
 

@@ -7,14 +7,7 @@
 }:
 
 let
-  # git-hooks currently omits x86_64-darwin from its flake outputs.
-  git-hooks =
-    inputs.git-hooks.lib.${system} or (import (inputs.git-hooks.outPath + "/nix") {
-      nixpkgs = pkgs.path;
-      inherit system;
-      isFlakes = true;
-    });
-  preCommitCheck = git-hooks.run {
+  preCommitCheck = inputs.git-hooks.lib.${system}.run {
     src = ../.;
     package = pkgs.prek;
     hooks = {
@@ -42,8 +35,8 @@ pkgs.mkShellNoCC {
       statix
       deadnix
       opentofu
+      mcp-nixos
     ])
-    ++ pkgs.lib.optional (!pkgs.stdenv.hostPlatform.isDarwin) pkgs.mcp-nixos
     ++ preCommitCheck.enabledPackages;
 
 }

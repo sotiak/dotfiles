@@ -87,13 +87,6 @@ if wezterm.target_triple == "x86_64-pc-windows-msvc" then
       domain = { DomainName = dom.name },
     })
   end
-elseif wezterm.target_triple == "x86_64-apple-darwin" then
-  config.font_size = 14
-  -- macOSで透明度を安定させるための回避策: https://github.com/wez/wezterm/issues/2669
-  config.window_background_opacity = 0.9999
-  -- スクロールバー幅
-  config.window_padding.right = 16
-  config.default_prog = { "zsh", "--login" }
 else
   config.font_size = 12
   config.enable_wayland = false
