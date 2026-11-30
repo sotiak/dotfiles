@@ -101,15 +101,14 @@ Windows の `gpg.exe` を WSL から呼ぶため、interop が必要。
 cat /proc/sys/fs/binfmt_misc/WSLInterop
 ```
 
-`protectBinfmt = false` にして、NixOS の `systemd-binfmt` に登録を任せている。
-`nixos-rebuild switch` の後や `wsl --shutdown` の後に確認する。
+WSLInterop は WSL が登録する。消えた場合は `wsl --shutdown` で再起動する。
+`/etc/wsl.conf` の `[boot] protectBinfmt` は既定のまま触らない。
 
 ## 旧経路
 
 以下は削除済み。
 
 - Windows OpenSSH agent の relay（`socat` + `npiperelay`）
-- NixOS-WSL の `wsl.ssh-agent`
 - `usbip` / `pcscd` / `pcsc-tools`
 - FIDO2 の SSH 鍵 / `SSH_SK_HELPER`
 - WSL の gpg-agent SSH support

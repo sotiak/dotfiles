@@ -1,12 +1,14 @@
 # WSL の再構築
 
-NixOS-WSL を `e14-wsl` として作り直し、WSL のユーザを `sotiak` にする手順。
+Ubuntu 26.04 の WSL を `e14-wsl` として作り直し、Nix + Home Manager で dotfiles を適用する手順。
 
-- WSL のユーザ: `sotiak`（`/home/sotiak`）
+- WSL のディストリビューション: `Ubuntu-26.04`
 - ホスト名: `e14-wsl`
+- ユーザー: `sotiak`（`/home/sotiak`）
 - Home Manager プロファイル: `sotiak@e14-wsl`
-- Windows のユーザ: `sk736` のまま（変更しない）
-- macOS のユーザ: `sk` のまま（`sk@mbp-a2159`）
+- Windows のユーザー: `sk736` のまま（変更しない）
+
+OS の設定は Nix で管理しない。Tailscale、Docker、zsh などは Ubuntu に手動で入れる。
 
 既存の WSL は削除する。必要なデータは先にバックアップする。
 
@@ -35,104 +37,158 @@ PowerShell で現在のディストリビューション名を確認する。
 wsl.exe --list --verbose
 ```
 
-`<OLD_DISTRO>` を実際の名前に置き換えて、エクスポートしてから削除する。
+`<DISTRO>` を実際の名前に置き換えて、エクスポートしてから削除する。
 
 ```powershell
 wsl.exe --shutdown
-wsl.exe --export <OLD_DISTRO> D:\wsl-backup\e14-wsl-old.tar
-wsl.exe --unregister <OLD_DISTRO>
+wsl.exe --export <DISTRO> D:\wsl-backup\ubuntu-26.04-old.tar
+wsl.exe --unregister <DISTRO>
 ```
 
 `--unregister` は WSL のファイルシステムを削除する。エクスポートが成功したことを確認してから実行する。
 
-## 3. NixOS-WSL のインストール
-
-[最新リリース](https://github.com/nix-community/NixOS-WSL/releases/latest)から `nixos.wsl` をダウンロードする。
-
-WSL 2.4.4 以降なら、PowerShell でそのままインストールできる。
+## 3. Ubuntu のインストール
 
 ```powershell
-wsl.exe --install --from-file .\nixos.wsl --name e14-wsl --location D:\WSL\e14-wsl
+wsl.exe --list --online
+wsl.exe --install --distribution Ubuntu-26.04 --location D:\WSL\Ubuntu-26.04
 ```
 
-古い WSL の場合は import する。
+初回起動のプロンプトでユーザー名に `sotiak`、任意のパスワードを設定する。ディストリビューション名は `Ubuntu-26.04` のまま。
 
-```powershell
-wsl.exe --import e14-wsl D:\WSL\e14-wsl .\nixos.wsl --version 2
-```
-
-インストール後、WSL に入る。
-
-```powershell
-wsl.exe -d e14-wsl
-```
-
-## 4. 最初の NixOS 設定
-
-初回は `nixos` ユーザで入る。まずパスワードを設定し、チャンネルを更新する。
+WSL 内で `/etc/wsl.conf` を設定する。
 
 ```bash
-passwd
-sudo nix-channel --update
+sudo tee /etc/wsl.conf >/dev/null <<'EOF'
+[boot]
+systemd=true
+
+[interop]
+appendWindowsPath=false
+
+[user]
+default=sotiak
+
+[network]
+hostname=e14-wsl
+EOF
 ```
 
-リポジトリを clone する。`git` が入っていない場合は `nix-shell` で用意する。
+PowerShell で WSL を再起動し、ユーザーとホスト名を確認する。
+
+```powershell
+wsl.exe --shutdown
+wsl.exe --distribution Ubuntu-26.04
+```
 
 ```bash
-nix-shell -p git --run 'git clone https://github.com/sotiak/dotfiles ~/dotfiles'
+whoami    # sotiak
+hostname  # e14-wsl
+```
+
+## 4. OS パッケージ
+
+```bash
+sudo apt update
+sudo apt install -y zsh openssh-server curl
+chsh -s /usr/bin/zsh
+```
+
+Tailscale を入れる。認証は「秘密情報と認証の復元」の節で行う。
+
+```bash
+curl -fsSL https://tailscale.com/install.sh | sh
+```
+
+WSL の eth0 の MTU は 1280 まで下がることがある。tailscale0 の MTU を下げないと、大きなパケットが破棄されて通信が止まる。
+
+```bash
+sudo ip link set tailscale0 mtu 1200
+```
+
+再起動後も反映するなら systemd の unit にする。
+
+```ini
+# /etc/systemd/system/tailscale-mtu.service
+[Unit]
+Description=Lower tailscale0 MTU for WSL
+After=tailscaled.service
+Requires=tailscaled.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/ip link set tailscale0 mtu 1200
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+sudo systemctl enable --now tailscale-mtu.service
+```
+
+Docker を入れる。
+
+```bash
+sudo apt install -y docker.io
+sudo usermod -aG docker sotiak
+```
+
+タイムゾーンを合わせる。
+
+```bash
+sudo timedatectl set-timezone Asia/Tokyo
+```
+
+## 5. Nix
+
+Determinate Nix を入れる。
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix | sh -s -- install
+```
+
+シェルを開き直して `nix --version` を確認する。
+
+Cachix を使うため、trusted users と flake の `nixConfig` の自動受け入れを設定する。Determinate Nix の `/etc/nix/nix.conf` は `/etc/nix/nix.custom.conf` を読み込む。
+
+```bash
+sudo tee /etc/nix/nix.custom.conf >/dev/null <<'EOF'
+trusted-users = root sotiak
+accept-flake-config = true
+EOF
+sudo systemctl restart nix-daemon
+```
+
+`accept-flake-config = true` により、substituters は flake の `nixConfig` が設定し、Nix のコマンドに `--accept-flake-config` を付ける必要はない。
+
+## 6. dotfiles と Home Manager
+
+```bash
+nix shell nixpkgs#git -c git clone https://github.com/sotiak/dotfiles ~/dotfiles
 cd ~/dotfiles
+nix run github:nix-community/home-manager -- switch --flake .#sotiak@e14-wsl
 ```
 
-NixOS を構成する。`sotiak` ユーザ、ホスト名、WSL の既定ユーザ、paseo、Tailscale などがこの時点で入る。
+`home-manager` コマンドは HM のプロファイルに入る（`programs.home-manager.enable`）。2 回目以降は `home-manager` コマンドを使う。
 
 ```bash
-sudo nixos-rebuild switch --flake .#e14-wsl --accept-flake-config
+home-manager switch --flake ~/dotfiles#sotiak@e14-wsl
 ```
 
-flakes が無効だと言われた場合は、一度 `/etc/nixos/configuration.nix` に次を足して `sudo nixos-rebuild switch` してから、上のコマンドをやり直す。
+### ユーザーサービス
 
-```nix
-nix.settings.experimental-features = [ "nix-command" "flakes" ];
-```
+HM は次の主な systemd ユーザーサービスを入れる。
 
-## 5. ユーザ sotiak と Home Manager
-
-`sotiak` のパスワードを設定し、WSL を再起動して既定ユーザを切り替える。
+- `dsh-web`: DeepSeek Harness の Web サーバー
+- `paseo`: AI コーディングエージェントのデーモン。状態は `~/.paseo` に置く
+- `opencode-telemetry`: OpenCode の利用統計を送るタイマー
 
 ```bash
-sudo passwd sotiak
+systemctl --user status dsh-web paseo opencode-telemetry.timer
 ```
 
-PowerShell:
-
-```powershell
-wsl.exe --terminate e14-wsl
-wsl.exe -d e14-wsl
-```
-
-WSL 側:
-
-```bash
-whoami   # sotiak
-hostname # e14-wsl
-```
-
-リポジトリを `sotiak` のホームへ移す。`nixos` のホームに clone した場合:
-
-```bash
-sudo mv /home/nixos/dotfiles /home/sotiak/dotfiles
-sudo chown -R sotiak:users /home/sotiak/dotfiles
-```
-
-Home Manager を適用する。初回は `home-manager` コマンドを `nix-shell` で用意する。
-
-```bash
-cd ~/dotfiles
-nix-shell -p home-manager --run \
-  'home-manager switch --flake .#sotiak@e14-wsl --accept-flake-config'
-```
-
-以降は HM のプロファイルに入った `home-manager` で切り替えられる。
+`~/.paseo` を退避した場合は、`systemctl --user stop paseo` で止めてから戻し、`systemctl --user start paseo` で再開する。
 
 ### Agent Skills
 
@@ -146,7 +202,7 @@ WSL では `.agents/skills` に加えて OpenCode の skill ディレクトリ�
 
 更新は `nix flake update`（または update-flake-lock の PR）で行う。
 
-## 6. 秘密情報と認証の復元
+## 7. 秘密情報と認証の復元
 
 ```bash
 mkdir -p ~/.config/sops/age
@@ -178,7 +234,7 @@ cd ~/repositories/github.com/sotiak/home-infra
 sops --decrypt secrets/example.yaml
 ```
 
-Tailscale は再認証する。
+Tailscale を認証する。
 
 ```bash
 sudo tailscale up
@@ -192,21 +248,14 @@ git config --show-origin --get gpg.program
 git config --show-origin --get user.signingkey
 ```
 
-`~/.paseo` を退避した場合は `~/.paseo` に戻す。paseo はシステムサービスとして動く。
-
-```bash
-systemctl status paseo
-```
-
-## 7. 確認
+## 8. 確認
 
 ```bash
 whoami                  # sotiak
 hostname                # e14-wsl
 echo "$HOME"            # /home/sotiak
-nixos-version
-sudo nixos-rebuild switch --flake ~/dotfiles#e14-wsl --accept-flake-config
 home-manager generations
+systemctl --user status dsh-web paseo
 git -C ~/dotfiles status
 ```
 
@@ -216,16 +265,16 @@ PowerShell 側:
 wsl.exe --list --verbose
 ```
 
-`e14-wsl` が Version 2 で動いていればよい。
+`Ubuntu-26.04` が Version 2 で動いていればよい。
 
-## 8. Windows 側
+## 9. Windows 側
 
 Windows のユーザは `sk736` のまま。`config/zsh/wsl.zsh` は `%USERPROFILE%` を実行時に解決するので、パスを書き換える必要はない。
 
 必要なら既定のディストリビューションにする。
 
 ```powershell
-wsl.exe --set-default e14-wsl
+wsl.exe --set-default Ubuntu-26.04
 ```
 
 Windows 側の dotfiles は従来どおり mise で適用する。
@@ -235,13 +284,13 @@ cd <Windows 側の dotfiles>
 mise bootstrap --only dotfiles
 ```
 
-## 9. 失敗したとき
+## 10. 失敗したとき
 
 エクスポートした tar から元のディストリビューションに戻せる。
 
 ```powershell
-wsl.exe --unregister e14-wsl
-wsl.exe --import <OLD_DISTRO> D:\WSL\<OLD_DISTRO> D:\wsl-backup\e14-wsl-old.tar --version 2
+wsl.exe --unregister Ubuntu-26.04
+wsl.exe --import <OLD_DISTRO> D:\WSL\<OLD_DISTRO> D:\wsl-backup\ubuntu-26.04-old.tar --version 2
 wsl.exe --set-default <OLD_DISTRO>
 ```
 
@@ -249,8 +298,8 @@ wsl.exe --set-default <OLD_DISTRO>
 
 ## 注意
 
-- このリポジトリの WSL 側は `sotiak` 前提。`sk` に戻す場合は `users.users`, `home.username`, `homeConfigurations`, CI を戻す。
-- macOS は `sk` のまま。macOS のプロファイルは `sk@mbp-a2159`。
+- OS の設定は Nix 管理外。変えた手順はこの文書を直す。
+- このリポジトリの WSL 側は `sotiak` 前提。`sk` に戻す場合は `home.username`, `homeConfigurations`, CI を戻す。
 - Windows のユーザ名 `sk736` は変更しない。変更する場合は `%USERPROFILE%` に依存しない設定を確認する。
 - Nix store は引き継がれない。初回の switch はダウンロードに時間がかかる。
 - 古い WSL のホームは自動では移行されない。必要なものはバックアップから戻す。

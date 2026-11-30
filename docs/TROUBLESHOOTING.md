@@ -9,28 +9,19 @@ zsh: exec format error: /mnt/c/Windows/System32/cmd.exe
 cat: /proc/sys/fs/binfmt_misc/WSLInterop: No such file or directory
 ```
 
-原因は WSL の `protectBinfmt` が `systemd-binfmt` を上書きすることだ。
-`nixos-rebuild` が `binfmt_misc` を remount したときに、登録が消える。
+WSLInterop は WSL が登録する。登録が消えると、再起動するまで Windows のバイナリを実行できない。
 
-WSL 側では `wsl.wslConf.boot.protectBinfmt = false` にして、
-NixOS の `systemd-binfmt` に `WSLInterop` と `aarch64` を登録させている。
+```powershell
+wsl.exe --shutdown
+```
 
 確認:
 
 ```bash
 cat /proc/sys/fs/binfmt_misc/WSLInterop
-ls /proc/sys/fs/binfmt_misc/
 ```
 
-`WSLInterop` と `aarch64-linux` があればよい。
-`/etc/wsl.conf` の `[boot] protectBinfmt=false` は `wsl --shutdown` 後に反映される。
-
-`wsl-fix-interop` は削除した。旧スクリプトは `/usr/lib/binfmt.d` に書いていたが、
-NixOS にはそのディレクトリが無く、mask も残るため使わない。
-
-`nixos-rebuild switch` で `systemd-binfmt` が失敗する場合は、
-一時的に `boot.binfmt.emulatedSystems` を外して switch する。
-`wsl --shutdown` 後に戻して switch する。
+`/etc/wsl.conf` の `[boot] protectBinfmt` を `false` にしていると、`systemd-binfmt` が WSLInterop を上書きして消すことがある。Ubuntu では既定のまま（設定しない）にしておく。
 
 ## Git 署名が失敗する
 
