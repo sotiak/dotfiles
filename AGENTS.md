@@ -12,7 +12,8 @@
 
 ## Packages
 
-- One file, one lifecycle: a tool's package, settings, config links and skills live in one file under `nix/modules/home/packages/` (or `nix/hosts/<host>/packages/`). Deleting the file removes all of it.
-- Tools with no settings go in `packages.nix`. A local derivation used by one tool lives in that tool's file; a shared derivation only goes in `nix/packages/`.
-- Adding a file directly under `packages/`, `skills/` or `nixos/` is enough; the parent module imports it.
+- One file, one lifecycle: a tool's package, settings, config links and skills live in one file under `nix/home-manager/tools/` (or `nix/hosts/<host>/`). Deleting the file removes all of it.
+- Tools with no settings go in `tools/packages.nix`. Host-only packages with no settings and host-wide settings go in `nix/hosts/<host>.nix`; `nix/hosts/<host>/` holds only lifecycles with settings.
+- A local derivation used by one tool lives in that tool's file; a shared derivation only goes in `nix/packages/`.
+- Adding a file directly under `tools/`, `skills/` or `nix/hosts/<host>/` is enough; the parent module imports it.
 - Keep cross-tool calls loose: wrap the caller or add the dependency as a companion. Do not call another lifecycle's tool by bare name.
