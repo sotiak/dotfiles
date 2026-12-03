@@ -15,28 +15,26 @@ mise bootstrap --only dotfiles --dry-run
 mise bootstrap --only dotfiles
 ```
 
-### Ubuntu (WSL) with Home Manager
+### Ubuntu
 
-OS の設定は Ubuntu 側で管理する。このリポジトリが入れるのは Home Manager のプロファイルと、そこから動くユーザーサービスだけ。
+Use Home Manager on Ubuntu.
 
-**Pre-requirements**: [Nix](https://nixos.org/download/) と [Home Manager (Standalone)](https://nix-community.github.io/home-manager/index.xhtml)。WSL の作り直しを含む OS 側の手順は [docs/WSL-REBUILD.md](docs/WSL-REBUILD.md) にある。
+Install nix using [DeterminateSystems/nix-installer](https://github.com/DeterminateSystems/nix-installer) (flake enabled by default).
 
-dotfiles を適用する。
+- `g11-wsl`: work profile
+- `e14-wsl`: private profile
 
 ```plaintext
-home-manager switch --experimental-features "nix-command flakes" --flake ~/dotfiles#sotiak@e14-wsl
+nix run nixpkgs#git clone https://github.com/sotiak/dotfiles
+home-manager switch --flake ~/dotfiles#sotiak@e14-wsl
 ```
 
-ログインシェルは Ubuntu の zsh に切り替える。
+Use system zsh.
 
 ```plaintext
 sudo apt install zsh
 chsh -s /usr/bin/zsh
 ```
-
-仕事用の `g11-wsl` は `sotiak@g11-wsl` プロファイルを使う。
-
-Renovate updates `flake.lock` daily and opens a pull request; CI builds the WSL profiles before it is merged.
 
 ## Structure / Tech Stack
 
