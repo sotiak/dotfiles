@@ -241,6 +241,14 @@ sudo tailscale up
 tailscale status
 ```
 
+ここで DSH Web GUI が待ち受ける IP を確認する。`dsh-web` はこの IP に bind するので、変わったら `nix/hosts/e14-wsl/dsh.nix` の `webAddress` を更新する。
+
+```bash
+tailscale ip -4
+```
+
+詳細は [WSL.md](WSL.md) の「DSH Web GUI を Tailscale IP で見る」。
+
 Git 署名は Windows 側 GnuPG を使う。HM が `config/git` をリンクした後で確認する。
 
 ```bash

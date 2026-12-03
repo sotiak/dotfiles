@@ -69,6 +69,29 @@ SOPS_GPG_EXEC='/mnt/c/Program Files/GnuPG/bin/gpg.exe' \
 移行後は 5 NFC を挿さなくてよい。
 macOS の age 公開鍵を `home-infra/.sops.yaml` に追加したら、`pgp:` の recipient は外す。
 
+## DSH Web GUI を Tailscale IP で見る
+
+`dsh-web` は tailnet の IP で直接待ち受ける。Tailscale Serve も MagicDNS 名も使わない。
+
+```text
+http://100.77.140.93:3080/
+```
+
+- bind 先の IP は Host 検査をそのまま通るので、`--trusted-host` もプロキシも要らない
+- tailnet 内は WireGuard で暗号化される。ポートは 3080 のまま
+- `127.0.0.1:3080` では開けなくなる。IP は WSL ノードのもので、Windows 側からは tailnet 経由で開く
+- 起動時に tailscale0 の IP がまだ無いと bind に失敗するので、`RestartSec=2` と start limit 無効で待つ
+
+IP は `tailscale ip -4` で確認できる。変わったら `nix/hosts/e14-wsl/dsh.nix` の `webAddress` を変える。
+
+起動ごとにトークン付き URL が出る。サービスなので journal から取る。
+
+```bash
+journalctl --user -u dsh-web -n 5 --no-pager | grep 'dsh web:'
+```
+
+出た URL をそのまま開くとトークンが署名済みクッキーに替わり、以後はトークンなしで開ける。
+
 ## VM への SSH
 
 VM は Tailscale SSH で入る。SSH 鍵も agent も不要。
