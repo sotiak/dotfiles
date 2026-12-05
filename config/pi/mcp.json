@@ -1,0 +1,15 @@
+{
+  "$schema": "https://pi.dev/schemas/mcp.schema.json",
+  "mcpServers": {
+    "cloudflare-api": {
+      "url": "https://mcp.cloudflare.com/mcp"
+    },
+    "agent-browser": {
+      "command": "agent-browser",
+      "args": ["mcp"]
+    },
+    "nixos": {
+      "command": "mcp-nixos"
+    }
+  }
+}
