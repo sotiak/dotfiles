@@ -69,20 +69,42 @@ SOPS_GPG_EXEC='/mnt/c/Program Files/GnuPG/bin/gpg.exe' \
 移行後は 5 NFC を挿さなくてよい。
 macOS の age 公開鍵を `home-infra/.sops.yaml` に追加したら、`pgp:` の recipient は外す。
 
-## DSH Web GUI を Tailscale IP で見る
+## DSH Web GUI を Tailscale Serve で見る
 
-`dsh-web` は tailnet の IP で直接待ち受ける。Tailscale Serve も MagicDNS 名も使わない。
+`dsh-web` は `127.0.0.1:3080` で待ち受け、Tailscale Serve が tailnet 名の 3080 番で TLS を終端する。
 
 ```text
-http://100.77.140.93:3080/
+https://e14-wsl.tail852c00.ts.net:3080/
 ```
 
-- bind 先の IP は Host 検査をそのまま通るので、`--trusted-host` もプロキシも要らない
-- tailnet 内は WireGuard で暗号化される。ポートは 3080 のまま
-- `127.0.0.1:3080` では開けなくなる。IP は WSL ノードのもので、Windows 側からは tailnet 経由で開く
-- 起動時に tailscale0 の IP がまだ無いと bind に失敗するので、`RestartSec=2` と start limit 無効で待つ
+- 証明書は Tailscale が発行・更新する。tailnet で HTTPS 証明書が有効なことが前提
+- Serve は tailnet のアドレスだけを待ち受ける。DSH を loopback に置いても 3080 番をそのまま使える
+- Serve は `Host` をそのまま転送するので、DSH 側は `--trusted-host` で MagicDNS 名を許可している
+- `--public-url` により、起動 URL と `DSH_WEB_URL` も HTTPS の URL になる
+- IP 直指定（`https://100.77.140.93:3080/`）は証明書の名前が合わない。MagicDNS 名で開く
 
-IP は `tailscale ip -4` で確認できる。変わったら `nix/hosts/e14-wsl/dsh.nix` の `webAddress` を変える。
+初回だけ、root で operator を設定する。
+
+```bash
+sudo tailscale set --operator=$USER
+```
+
+Serve の対応付けを登録する。`--bg` の設定は tailscaled の状態に残り、再起動後も維持される。
+
+```bash
+tailscale serve --bg --https=3080 http://127.0.0.1:3080
+tailscale serve status
+```
+
+- `Access denied: serve config denied` は operator が未設定
+- `tailscale cert` が失敗する場合は、tailnet で HTTPS 証明書を有効にする
+- Serve の設定は Nix 管理外。tailscaled の状態を作り直したら `tailscale serve` を再実行する
+
+MagicDNS 名は次のコマンドで確認できる。変わったら `nix/hosts/e14-wsl/dsh.nix` の `publicHost` を変える。
+
+```bash
+tailscale status --json | jq -r .Self.DNSName
+```
 
 起動ごとにトークン付き URL が出る。サービスなので journal から取る。
 
@@ -91,6 +113,8 @@ journalctl --user -u dsh-web -n 5 --no-pager | grep 'dsh web:'
 ```
 
 出た URL をそのまま開くとトークンが署名済みクッキーに替わり、以後はトークンなしで開ける。
+
+`nix/hosts/e14-wsl/dsh.nix` を変えたら `home-manager switch` で `dsh-web` を再起動する。プロセスが入れ替わるので、トークン URL も取り直す。
 
 ## VM への SSH
 

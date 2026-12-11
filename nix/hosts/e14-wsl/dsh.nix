@@ -2,8 +2,10 @@
 let
   llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
 
-  # Tailnet address; 127.0.0.1 is no longer served (docs/WSL.md).
-  webAddress = "100.77.140.93";
+  # Tailscale Serve terminates HTTPS on the tailnet name; DSH stays on loopback
+  # so Serve can keep the tailnet address on port 3080 (docs/WSL.md).
+  publicHost = "e14-wsl.tail852c00.ts.net";
+  publicUrl = "https://${publicHost}:3080/";
 in
 {
   home.packages = [ llmAgents.dsh ];
@@ -11,13 +13,10 @@ in
   systemd.user.services.dsh-web = {
     Unit = {
       Description = "DeepSeek Harness Web server";
-
-      # tailscale0 may not exist yet when the user manager starts.
-      StartLimitIntervalSec = 0;
     };
 
     Service = {
-      ExecStart = "${llmAgents.dsh}/bin/dsh web --host ${webAddress} --trusted-host ${webAddress} --port 3080 --no-open";
+      ExecStart = "${llmAgents.dsh}/bin/dsh web --host 127.0.0.1 --port 3080 --public-url ${publicUrl} --trusted-host ${publicHost} --no-open";
       Restart = "on-failure";
       RestartSec = 2;
     };

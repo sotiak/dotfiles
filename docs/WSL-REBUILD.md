@@ -44,6 +44,8 @@ curl -fsSL https://tailscale.com/install.sh | sh
 sudo ip link set tailscale0 mtu 1200
 ```
 
+DSH を Tailscale Serve で配信する場合、tailscaled の状態も作り直される。operator と Serve の設定は [WSL.md](WSL.md) の「DSH Web GUI を Tailscale Serve で見る」に従って入れ直す。
+
 Timezone
 
 ```bash
