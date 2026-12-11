@@ -1,0 +1,32 @@
+name: nix-diff
+on:
+  pull_request:
+    paths:
+    - flake.lock
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  diff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        # The action fetches the base branch itself; check out the PR head so
+        # the two sides are the real base and PR contents, not a merge commit.
+        ref: ${{ github.event.pull_request.head.sha }}
+    - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # 32.1.0
+      with:
+        nix_path: nixpkgs=channel:nixos-unstable
+        extra_nix_config: |
+          accept-flake-config = true
+    - uses: natsukium/nix-diff-action@98f606826342376a063160500a3ebf8664d933e9 # v1.2.1
+      with:
+        attributes: |
+          - displayName: sotiak@e14-wsl
+            attribute: packages.x86_64-linux.activation-e14-wsl
+          - displayName: sotiak@g11-wsl
+            attribute: packages.x86_64-linux.activation-g11-wsl
+        build: "true"
+        comment-strategy: update

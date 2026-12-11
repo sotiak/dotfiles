@@ -79,18 +79,29 @@
             inherit inputs pkgs;
           };
         };
+
+      mkHomeConfiguration =
+        modules:
+        home-manager.lib.homeManagerConfiguration {
+          pkgs = linuxPkgs;
+          extraSpecialArgs = { inherit inputs self; };
+          inherit modules;
+        };
+
+      homeConfigurations = {
+        "sotiak@e14-wsl" = mkHomeConfiguration [ ./nix/hosts/e14-wsl.nix ];
+        "sotiak@g11-wsl" = mkHomeConfiguration [ ./nix/hosts/g11-wsl.nix ];
+      };
     in
     {
-      homeConfigurations."sotiak@e14-wsl" = home-manager.lib.homeManagerConfiguration {
-        pkgs = linuxPkgs;
-        extraSpecialArgs = { inherit inputs self; };
-        modules = [ ./nix/hosts/e14-wsl.nix ];
-      };
+      inherit homeConfigurations;
 
-      homeConfigurations."sotiak@g11-wsl" = home-manager.lib.homeManagerConfiguration {
-        pkgs = linuxPkgs;
-        extraSpecialArgs = { inherit inputs self; };
-        modules = [ ./nix/hosts/g11-wsl.nix ];
+      # nix-diff-action only accepts attribute paths made of plain identifiers,
+      # and the profile names contain "@". Expose the activation packages under
+      # plain names so the flake.lock update PR can diff what they install.
+      packages.${linuxSystem} = {
+        activation-e14-wsl = homeConfigurations."sotiak@e14-wsl".activationPackage;
+        activation-g11-wsl = homeConfigurations."sotiak@g11-wsl".activationPackage;
       };
 
       devShells.${linuxSystem}.default = mkDevShell linuxSystem linuxPkgs;
