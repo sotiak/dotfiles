@@ -100,6 +100,7 @@
       # and the profile names contain "@". Expose the activation packages under
       # plain names so the flake.lock update PR can diff what they install.
       packages.${linuxSystem} = {
+        dsh = linuxPkgs.callPackage ./nix/packages/dsh/package.nix { };
         activation-e14-wsl = homeConfigurations."sotiak@e14-wsl".activationPackage;
         activation-g11-wsl = homeConfigurations."sotiak@g11-wsl".activationPackage;
       };

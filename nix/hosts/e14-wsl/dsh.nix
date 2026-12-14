@@ -1,6 +1,6 @@
-{ inputs, pkgs, ... }:
+{ pkgs, self, ... }:
 let
-  llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+  dsh = self.packages.${pkgs.stdenv.hostPlatform.system}.dsh;
 
   # Tailscale Serve terminates HTTPS on the tailnet name; DSH stays on loopback
   # so Serve can keep the tailnet address on port 3080 (docs/WSL.md).
@@ -8,7 +8,7 @@ let
   publicUrl = "https://${publicHost}:3080/";
 in
 {
-  home.packages = [ llmAgents.dsh ];
+  home.packages = [ dsh ];
 
   systemd.user.services.dsh-web = {
     Unit = {
@@ -16,7 +16,7 @@ in
     };
 
     Service = {
-      ExecStart = "${llmAgents.dsh}/bin/dsh web --host 127.0.0.1 --port 3080 --public-url ${publicUrl} --trusted-host ${publicHost} --no-open";
+      ExecStart = "${dsh}/bin/dsh web --host 127.0.0.1 --port 3080 --public-url ${publicUrl} --trusted-host ${publicHost} --no-open";
       Restart = "on-failure";
       RestartSec = 2;
     };
