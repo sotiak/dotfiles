@@ -116,6 +116,19 @@ journalctl --user -u dsh-web -n 5 --no-pager | grep 'dsh web:'
 
 `nix/hosts/e14-wsl/dsh.nix` を変えたら `home-manager switch` で `dsh-web` を再起動する。プロセスが入れ替わるので、トークン URL も取り直す。
 
+### DSH のソースを更新する
+
+DSH の source は `flake.nix` の `dsh-src` 入力で固定している。version は source の `package.json` から読むので、更新のたびに Nix 側で version を書き換える必要はない。
+
+```bash
+nix flake update dsh-src
+nix build .#dsh
+```
+
+`pnpm-lock.yaml` が変わった更新では `fetchPnpmDeps` の hash が合わず、ビルドが失敗する。Nix が表示する `got: sha256-...` の値を `nix/packages/dsh/default.nix` の `pnpmDeps` の `hash` に書き換えて、もう一度 `nix build .#dsh` を実行する。手動で直す hash はこの1箇所だけである。
+
+ビルドが通ったら `home-manager switch --flake ~/dotfiles#sotiak@e14-wsl` で `dsh-web` を切り替える。既存の週次 `update-flake-lock` が作る PR にも `dsh-src` の更新が含まれる。
+
 ## VM への SSH
 
 VM は Tailscale SSH で入る。SSH 鍵も agent も不要。

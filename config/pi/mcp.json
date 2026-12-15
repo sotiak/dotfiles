@@ -10,6 +10,15 @@
     },
     "nixos": {
       "command": "mcp-nixos"
+    },
+    "chrome-devtools": {
+      "command": "chrome-devtools-mcp",
+      "args": [
+        "--executablePath",
+        "~/.nix-profile/bin/chromium",
+        "--no-usage-statistics",
+        "--headless"
+      ]
     }
   }
 }

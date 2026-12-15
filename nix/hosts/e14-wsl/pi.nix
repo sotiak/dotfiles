@@ -1,14 +1,17 @@
 { inputs, pkgs, ... }:
 let
   llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+  chrome-devtools-mcp =
+    inputs.mcp-servers-nix.packages.${pkgs.stdenv.hostPlatform.system}.chrome-devtools-mcp;
 
-  # Pi starts MCP servers by bare command name. Put both servers on Pi's PATH
+  # Pi starts MCP servers by bare command name. Put the servers on Pi's PATH
   # instead of relying on the caller's shell.
   pi = pkgs.writeShellApplication {
     name = "pi";
 
     runtimeInputs = [
       llmAgents.agent-browser
+      chrome-devtools-mcp
       pkgs.mcp-nixos
     ];
 

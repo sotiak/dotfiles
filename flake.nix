@@ -36,6 +36,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     llm-agents.url = "github:numtide/llm-agents.nix";
+    mcp-servers-nix = {
+      url = "github:natsukium/mcp-servers-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    dsh-src = {
+      url = "github:shiguredo/deepseek-harness/shiguredo";
+      flake = false;
+    };
 
     # Skills for AI agents
     agent-skills = {
@@ -100,7 +108,10 @@
       # and the profile names contain "@". Expose the activation packages under
       # plain names so the flake.lock update PR can diff what they install.
       packages.${linuxSystem} = {
-        dsh = linuxPkgs.callPackage ./nix/packages/dsh/package.nix { };
+        dsh = linuxPkgs.callPackage ./nix/packages/dsh {
+          src = inputs.dsh-src;
+          revision = inputs.dsh-src.rev;
+        };
         activation-e14-wsl = homeConfigurations."sotiak@e14-wsl".activationPackage;
         activation-g11-wsl = homeConfigurations."sotiak@g11-wsl".activationPackage;
       };

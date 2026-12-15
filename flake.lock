@@ -49,6 +49,23 @@
         "type": "github"
       }
     },
+    "dsh-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797291678,
+        "narHash": "sha256-0D0mWOh27nDhbpw7JSZB3PEzuCqdl5TppAH/zl14hWI=",
+        "owner": "shiguredo",
+        "repo": "deepseek-harness",
+        "rev": "99aa8cec2c9818230ec0435940a33acd2c4adcb8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "shiguredo",
+        "ref": "shiguredo",
+        "repo": "deepseek-harness",
+        "type": "github"
+      }
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -164,6 +181,26 @@
         "type": "github"
       }
     },
+    "mcp-servers-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797300038,
+        "narHash": "sha256-7nG866k13MtkZYMmLPP9qjAvLPMDVR+sA2rdf9Idlkk=",
+        "owner": "natsukium",
+        "repo": "mcp-servers-nix",
+        "rev": "37ba697db3ca89d7ae8f46671bf4960c7d5099aa",
+        "type": "github"
+      },
+      "original": {
+        "owner": "natsukium",
+        "repo": "mcp-servers-nix",
+        "type": "github"
+      }
+    },
     "modern-web-guidance": {
       "flake": false,
       "locked": {
@@ -266,10 +303,12 @@
     "root": {
       "inputs": {
         "agent-skills": "agent-skills",
+        "dsh-src": "dsh-src",
         "git-hooks": "git-hooks",
         "home-manager": "home-manager",
         "llm-agents": "llm-agents",
         "mattpocock-skills": "mattpocock-skills",
+        "mcp-servers-nix": "mcp-servers-nix",
         "modern-web-guidance": "modern-web-guidance",
         "natural-japanese": "natural-japanese",
         "nixpkgs": "nixpkgs_2",
