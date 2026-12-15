@@ -29,8 +29,6 @@ jobs:
           nix-${{ runner.os }}-ci-
           nix-${{ runner.os }}-build-
         gc-max-store-size-linux: 3G
-    - name: Build agent-skill packages
-      run: nix build --no-link .#agent-browser .#chrome-devtools-mcp
     - name: Check flake evaluation
       run: nix flake check --no-build
     - name: Evaluate activation packages

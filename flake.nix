@@ -112,10 +112,6 @@
           src = inputs.dsh-src;
           revision = inputs.dsh-src.rev;
         };
-        # agent-skills reads these package outputs during evaluation, which
-        # `nix flake check --no-build` cannot build by itself.
-        agent-browser = inputs.llm-agents.packages.${linuxSystem}.agent-browser;
-        chrome-devtools-mcp = inputs.mcp-servers-nix.packages.${linuxSystem}.chrome-devtools-mcp;
         activation-e14-wsl = homeConfigurations."sotiak@e14-wsl".activationPackage;
         activation-g11-wsl = homeConfigurations."sotiak@g11-wsl".activationPackage;
       };

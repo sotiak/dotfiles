@@ -7,6 +7,12 @@
 let
   chrome-devtools-mcp =
     inputs.mcp-servers-nix.packages.${pkgs.stdenv.hostPlatform.system}.chrome-devtools-mcp;
+  # The skills live in the package source tarball. Reading them from the built
+  # output would force that build during flake evaluation.
+  chrome-devtools-mcp-source = builtins.fetchTarball {
+    url = chrome-devtools-mcp.src.url;
+    sha256 = chrome-devtools-mcp.src.hash;
+  };
   bin = "${config.home.homeDirectory}/.nix-profile/bin";
 in
 {
@@ -46,7 +52,7 @@ in
 
   programs.agent-skills = {
     sources.chrome-devtools = {
-      path = "${chrome-devtools-mcp}/lib/chrome-devtools-mcp";
+      path = chrome-devtools-mcp-source;
       subdir = "skills";
     };
 
