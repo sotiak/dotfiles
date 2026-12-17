@@ -6,6 +6,8 @@
 ## Engineering Principles
 
 - 個別事象に対する場当たり的な対処や指示の追加ではなく、根本原因に基づく構造的な解決を優先してください。
+- 既存の実装、設計、規約を尊重し、不要な複雑化を避けながら、依頼された作業を自律的に進めてください。
+- 適切な検証と必要な修正を繰り返して作業を完遂し、未解決・未検証の事項は明示してください。
 
 ## Package Management
 
@@ -16,5 +18,5 @@
 ## Web Development
 
 - タスクに応じて適切なSkillを活用してください。特に以下を推奨します。
-    - [`modern-web-guidance`](https://github.com/GoogleChrome/modern-web-guidance)
-    - [`vercel-react-best-practices`](https://github.com/vercel-labs/agent-skills/tree/main/skills/react-best-practices)
+  - [`modern-web-guidance`](https://github.com/GoogleChrome/modern-web-guidance)
+  - [`vercel-react-best-practices`](https://github.com/vercel-labs/agent-skills/tree/main/skills/react-best-practices)
