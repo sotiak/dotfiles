@@ -13,6 +13,7 @@ let
       llmAgents.agent-browser
       chrome-devtools-mcp
       pkgs.mcp-nixos
+      pkgs.wl-clipboard
     ];
 
     text = ''
@@ -24,7 +25,7 @@ in
   home.packages = [ pi ];
 
   home.file = {
-    ".pi/agent/AGENTS.md".source = ../../../config/pi/AGENTS.md;
+    ".pi/agent/AGENTS.md".source = ../../../config/agents/AGENTS.md;
     ".pi/agent/mcp.json".source = ../../../config/pi/mcp.json;
   };
 }

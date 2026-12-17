@@ -8,6 +8,7 @@ let
 in
 {
   imports = [
+    ./agent-instructions.nix
     ./agent-skills.nix
   ]
   ++ importDir ./tools;
