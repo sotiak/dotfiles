@@ -22,6 +22,14 @@ in
           config = {
             provider = "ollama-cloud";
             apiKeyEnv = "OLLAMA_CLOUD_API_KEY";
+            modelOverrides = {
+              "deepseek-v4.1-flash:1017" = {
+                name = "DeepSeek-V4.1-Flash 1017";
+              };
+              "deepseek-v4.1-flash:1214" = {
+                name = "DeepSeek-V4.1-Flash 1214";
+              };
+            };
           };
         }
       ];
