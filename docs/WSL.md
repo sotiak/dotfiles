@@ -129,6 +129,24 @@ nix build .#dsh
 
 ビルドが通ったら `home-manager switch --flake ~/dotfiles#sotiak@e14-wsl` で `dsh-web` を切り替える。既存の週次 `update-flake-lock` が作る PR にも `dsh-src` の更新が含まれる。
 
+## Paseo から DSH の ACP を使う
+
+Paseo デーモンは WSL 側で動き、ACP プロバイダーとして `dsh --profile acp` を stdio で起動する。プロバイダー設定は `~/.paseo/config.json` の `agents.providers.deepseek` に置く。
+
+```json
+{
+  "deepseek": {
+    "extends": "acp",
+    "label": "DeepSeek Harness",
+    "command": ["dsh", "--profile", "acp"]
+  }
+}
+```
+
+`~/.paseo/config.json` はデーモンが読み書きするので Nix 管理外。設定後は `paseo reload` で反映する。`paseo provider diagnostic deepseek` で起動と ACP のハンドシェイクを確認できる。
+
+ACP プロファイルのパッチは Home Manager が `~/.dsh/profiles/acp/cordis.patch.yml` に配置する。Ollama Cloud のルートを追加し、ACP セッションの既定モデルを `ollama-cloud` の `deepseek-v4.1-flash:1214` にしている。API キーは `~/.dsh/.credentials.yaml` の `OLLAMA_CLOUD_API_KEY` を参照する。プロファイルの `package.json` と `cordis.yml` は DSH が初回起動時に生成する。
+
 ## VM への SSH
 
 VM は Tailscale SSH で入る。SSH 鍵も agent も不要。

@@ -10,6 +10,32 @@ in
 {
   home.packages = [ dsh ];
 
+  # Paseo starts DSH as an ACP server over stdio. The profile patch adds the
+  # Ollama Cloud route and makes ACP sessions use its DeepSeek model. The
+  # profile's manifest and root config are created by DSH on first launch.
+  home.file.".dsh/profiles/acp/cordis.patch.yml".text = builtins.toJSON [
+    {
+      insert = [
+        {
+          id = "llm-pi-ai-ollama-cloud";
+          name = "@deepseek-ai/dsh-llm-pi-ai/provider";
+          config = {
+            provider = "ollama-cloud";
+            apiKeyEnv = "OLLAMA_CLOUD_API_KEY";
+          };
+        }
+      ];
+    }
+    {
+      id = "acp";
+      name = "@deepseek-ai/dsh-acp";
+      config = {
+        provider = "ollama-cloud";
+        model = "deepseek-v4.1-flash:1214";
+      };
+    }
+  ];
+
   systemd.user.services.dsh-web = {
     Unit = {
       Description = "DeepSeek Harness Web server";
