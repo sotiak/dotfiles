@@ -1,0 +1,4 @@
+{
+  "provider": "openai",
+  "openaiSearchProviders": ["openai-codex", "openai"]
+}
