@@ -1,7 +1,4 @@
-{ ... }:
+{ link, ... }:
 {
-  xdg.configFile."ghostty" = {
-    source = ../../../config/ghostty;
-    recursive = true;
-  };
+  xdg.configFile."ghostty/config".source = link "ghostty/config";
 }

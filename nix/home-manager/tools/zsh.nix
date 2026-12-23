@@ -1,8 +1,13 @@
-{ config, pkgs, ... }:
+{
+  config,
+  link,
+  pkgs,
+  ...
+}:
 {
   home.packages = [ pkgs.pure-prompt ];
 
-  xdg.configFile."zsh/rc.zsh".source = ../../../config/zsh/rc.zsh;
+  xdg.configFile."zsh/rc.zsh".source = link "zsh/rc.zsh";
 
   programs.zsh = {
     enable = true;

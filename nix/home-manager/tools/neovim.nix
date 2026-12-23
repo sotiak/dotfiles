@@ -1,8 +1,10 @@
-{ pkgs, ... }:
+{ link, pkgs, ... }:
 {
-  xdg.configFile."nvim" = {
-    source = ../../../config/nvim;
-    recursive = true;
+  xdg.configFile = {
+    "nvim/.luarc.json".source = link "nvim/.luarc.json";
+    "nvim/filetype.lua".source = link "nvim/filetype.lua";
+    "nvim/ftplugin/gitconfig.lua".source = link "nvim/ftplugin/gitconfig.lua";
+    "nvim/init.lua".source = link "nvim/init.lua";
   };
 
   programs.neovim = {

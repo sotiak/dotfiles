@@ -43,6 +43,6 @@ chsh -s /usr/bin/zsh
 - `nix/home-manager/`: shared Home Manager modules. `tools/<tool>.nix` is one lifecycle; `tools/packages.nix` holds tools that need no settings.
 - `nix/`: formatter and development shell definitions.
 
-- `config/`: Source files linked into platform config locations by Home Manager and mise.
+- `config/`: Source files linked into platform config locations by Home Manager and mise. Home Manager links them to this checkout with `mkOutOfStoreSymlink`, so edits apply without a switch.
 - `docs/`: Operational notes for manual procedures.
 - `keys/`: Public key material that is safe to keep in the repository.

@@ -10,6 +10,7 @@ in
   imports = [
     ./agent-instructions.nix
     ./agent-skills.nix
+    ./dotfiles.nix
   ]
   ++ importDir ./tools;
 

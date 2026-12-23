@@ -1,4 +1,9 @@
-{ inputs, pkgs, ... }:
+{
+  inputs,
+  link,
+  pkgs,
+  ...
+}:
 let
   llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
   chrome-devtools-mcp =
@@ -25,9 +30,9 @@ in
   home.packages = [ pi ];
 
   home.file = {
-    ".pi/agent/AGENTS.md".source = ../../../config/agents/AGENTS.md;
-    ".pi/agent/extensions/fold.ts".source = ../../../config/pi/extensions/fold.ts;
-    ".pi/agent/mcp.json".source = ../../../config/pi/mcp.json;
-    ".pi/agent/web-search.json".source = ../../../config/pi/web-search.json;
+    ".pi/agent/AGENTS.md".source = link "agents/AGENTS.md";
+    ".pi/agent/extensions/fold.ts".source = link "pi/extensions/fold.ts";
+    ".pi/agent/mcp.json".source = link "pi/mcp.json";
+    ".pi/agent/web-search.json".source = link "pi/web-search.json";
   };
 }

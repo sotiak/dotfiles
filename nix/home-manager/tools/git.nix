@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ link, pkgs, ... }:
 {
   home.packages = with pkgs; [
     git
@@ -6,13 +6,8 @@
   ];
 
   xdg.configFile = {
-    "git" = {
-      source = ../../../config/git;
-      recursive = true;
-    };
-    "tig" = {
-      source = ../../../config/tig;
-      recursive = true;
-    };
+    "git/config".source = link "git/config";
+    "git/ignore".source = link "git/ignore";
+    "tig/config".source = link "tig/config";
   };
 }
