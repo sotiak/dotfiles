@@ -26,6 +26,8 @@ in
 
   home.file = {
     ".pi/agent/AGENTS.md".source = ../../../config/agents/AGENTS.md;
+    ".pi/agent/extensions/progressive-fold.ts".source =
+      ../../../config/pi/extensions/progressive-fold.ts;
     ".pi/agent/mcp.json".source = ../../../config/pi/mcp.json;
     ".pi/agent/web-search.json".source = ../../../config/pi/web-search.json;
   };
