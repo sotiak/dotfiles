@@ -1,4 +1,4 @@
-{ inputs, pkgs, ... }:
+{ pkgs, ... }:
 let
   importDir =
     dir:
@@ -8,7 +8,6 @@ let
       )
     else
       [ ];
-  llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
 in
 {
   imports = [ ../home-manager/default.nix ] ++ importDir ./e14-wsl;
@@ -23,12 +22,10 @@ in
     homeDirectory = "/home/sotiak";
     stateVersion = "26.05";
 
-    packages =
-      (with pkgs; [
-        cf
-        cloudflared
-        opentofu
-      ])
-      ++ [ llmAgents.skills ];
+    packages = with pkgs; [
+      cf
+      cloudflared
+      opentofu
+    ];
   };
 }

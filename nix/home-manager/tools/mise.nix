@@ -1,4 +1,8 @@
-{ ... }:
+{
+  config,
+  lib,
+  ...
+}:
 {
   programs.mise = {
     enable = true;
@@ -14,9 +18,14 @@
       deno = "latest";
       go = "latest";
       node = "24";
+      "npm:skills" = "latest";
       pnpm = "latest";
       uv = "latest";
       zig = "latest";
     };
   };
+
+  home.activation.miseInstall = lib.hm.dag.entryAfter [ "miseMutableConfig" ] ''
+    run ${lib.getExe config.programs.mise.package} install
+  '';
 }

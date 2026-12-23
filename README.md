@@ -27,7 +27,6 @@ Install nix using [DeterminateSystems/nix-installer](https://github.com/Determin
 ```plaintext
 nix run nixpkgs#git clone https://github.com/sotiak/dotfiles
 home-manager switch --flake ~/dotfiles#sotiak@e14-wsl
-mise install
 ```
 
 Use system zsh.
