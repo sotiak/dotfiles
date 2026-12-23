@@ -8,7 +8,7 @@ let
 in
 {
   imports = [
-    ./agent-instructions.nix
+    ./agents.nix
     ./agent-skills.nix
     ./dotfiles.nix
   ]
