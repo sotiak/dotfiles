@@ -12,7 +12,7 @@
 	ui = true
 [core]
 	autocrlf = input
-	editor = nvim -d
+	editor = hx
 	quotepath = false
 	symlinks = true
 [hook "betterleaks"]
@@ -23,8 +23,6 @@
 	s = status
 	gone = ! "git fetch -p && git for-each-ref --format '%(refname:short) %(upstream:track)' | awk '$2 == \"[gone]\" {print $1}' | xargs -r git branch -D"
 	force-reset = ! "git reset --hard && git clean -fdx"
-[merge]
-	tool = nvim -d
 [push]
 	autoSetupRemote = true
 [ghq]

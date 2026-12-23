@@ -3,7 +3,6 @@ dotfiles.default_mode = "symlink"
 
 [dotfiles]
 "~/AppData/Roaming/espanso" = "config/espanso"
-"~/AppData/Local/nvim" = "config/nvim"
 "~/.config/git" = "config/git"
 "~/.config/tig" = "config/tig"
 "~/.config/wezterm" = "config/wezterm"

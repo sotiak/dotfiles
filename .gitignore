@@ -8,8 +8,6 @@ result
 result-*
 
 # Runtime state produced by managed tools
-config/nvim/undo/*
-!config/nvim/undo/.gitkeep
 config/obsidian/.obsidian/
 config/obsidian/*.vault/
 

@@ -1,0 +1,20 @@
+theme = "catppuccin_mocha"
+
+[editor]
+line-number = "relative"
+cursorline = true
+scrolloff = 10
+
+[editor.search]
+wrap-around = false
+
+[editor.whitespace.render]
+tab = "all"
+space = "none"
+nbsp = "none"
+nnbsp = "none"
+newline = "none"
+
+[editor.whitespace.characters]
+tab = "▸"
+tabpad = "-"
