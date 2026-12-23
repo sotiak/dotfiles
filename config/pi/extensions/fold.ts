@@ -707,6 +707,8 @@ export default function (pi: ExtensionAPI) {
 
 	pi.on("session_start", async (_event, ctx) => {
 		rebuildFromSession(ctx);
+		// An empty hidden label removes collapsed thinking rows entirely; ctrl+t still shows the thinking content.
+		ctx.ui.setHiddenThinkingLabel("");
 	});
 
 	pi.on("session_tree", async (_event, ctx) => {
