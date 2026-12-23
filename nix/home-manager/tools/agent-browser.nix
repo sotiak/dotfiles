@@ -1,4 +1,9 @@
-{ inputs, pkgs, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 let
   llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
   agent-browser = llmAgents.agent-browser;
@@ -11,6 +16,11 @@ let
 in
 {
   home.packages = [ agent-browser ];
+
+  programs.mcp.servers.agent-browser = {
+    command = lib.getExe agent-browser;
+    args = [ "mcp" ];
+  };
 
   programs.agent-skills = {
     sources.agent-browser = {

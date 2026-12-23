@@ -1,6 +1,6 @@
 {
-  config,
   inputs,
+  lib,
   pkgs,
   ...
 }:
@@ -13,17 +13,21 @@ let
     url = chrome-devtools-mcp.src.url;
     sha256 = chrome-devtools-mcp.src.hash;
   };
-  bin = "${config.home.homeDirectory}/.nix-profile/bin";
+  chromeDevtools = {
+    command = lib.getExe chrome-devtools-mcp;
+    args = [
+      "--executablePath"
+      (lib.getExe pkgs.chromium)
+      "--no-usage-statistics"
+      "--headless"
+    ];
+  };
 in
 {
-  # MCP servers do not inherit the Nix profile's PATH. DSH names the server and
-  # Chromium by absolute profile path; Pi gets the server from its wrapper's PATH
-  # and names Chromium via `~/`.
   # `chromium` is exposed for the one-off visible sign-in with the same profile.
-  home.packages = [
-    pkgs.chromium
-    chrome-devtools-mcp
-  ];
+  home.packages = [ pkgs.chromium ];
+
+  programs.mcp.servers.chrome-devtools = chromeDevtools;
 
   # The home-level patch layer is read after every profile bundle layer, so DSH
   # gets the MCP server there without an installed config-only bundle.
@@ -36,13 +40,8 @@ in
           config = {
             serverName = "chrome-devtools";
             transport = "stdio";
-            command = "${bin}/chrome-devtools-mcp";
-            args = [
-              "--executablePath"
-              "${bin}/chromium"
-              "--no-usage-statistics"
-              "--headless"
-            ];
+            command = chromeDevtools.command;
+            args = chromeDevtools.args;
             failOnStartupError = true;
           };
         }
