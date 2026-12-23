@@ -28,12 +28,7 @@
 
       # Languages
       clang
-      go
-      nodejs_24
-      pnpm
       rustup
-      uv
-      zig
 
       # Misc
       ast-grep

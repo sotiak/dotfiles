@@ -7,7 +7,7 @@
 
 ## Tools
 
-- Global tools on Nix hosts belong to Home Manager. mise is only for per-project versions and Windows.
+- Nix (Home Manager) manages the base environment, system integration and CLIs with dependencies. mise manages language runtimes and package managers globally, and each project's versions in its mise.toml. New npm-based CLIs are tried with `mise use -g`.
 - Do not add bootstrap/install scripts. What Home Manager and Nix cannot manage stays a manual OS step.
 
 ## Packages
