@@ -7,7 +7,9 @@
 
 ## Tools
 
-- Nix (Home Manager) manages the base environment, system integration and CLIs with dependencies. mise manages language runtimes and package managers globally, and each project's versions in its mise.toml. New npm-based CLIs are tried with `mise use -g`.
+- Management policy: Home Manager manages base CLIs, system integration and agent-specific settings; mise manages language runtimes and npm-based CLIs; AI CLIs come from `llm-agents.nix`; agent skills from `agent-skills-nix`; MCP server packages from `mcp-servers-nix`; MCP connection config from `programs.mcp.servers`.
+- Share MCP server config through `programs.mcp.servers` and convert it for each agent. Keep a CLI, its bundled skills and its MCP server config in the same Nix module.
+- mise uses `mutableSettings = true`: tools declared in `tools/mise.nix` plus manual `mise use -g` additions. `home.activation` runs `mise install`.
 - Do not add bootstrap/install scripts. What Home Manager and Nix cannot manage stays a manual OS step.
 
 ## Packages
