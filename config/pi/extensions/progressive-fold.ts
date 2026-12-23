@@ -419,39 +419,12 @@ function errorPreview(row: Row, theme: any, maxLines = 2): string {
 	return lines.map((line) => `\n${theme.fg("error", `  ${line}`)}`).join("");
 }
 
-function verbFor(name: string): string {
-	switch (name) {
-		case "read":
-			return "ファイルを読み取りました";
-		case "edit":
-			return "ファイルを編集しました";
-		case "write":
-			return "ファイルを作成しました";
-		case "bash":
-		case "powershell":
-			return "コマンドを実行しました";
-		case "grep":
-		case "find":
-		case "ls":
-			return "ファイルを検索しました";
-		case "web_search":
-			return "Webを検索しました";
-		case "fetch_content":
-			return "Webページを取得しました";
-		case "codemode":
-			return "コードを実行しました";
-		default:
-			return `${name} を実行しました`;
-	}
-}
-
 function summarizeRows(folded: Row[]): string {
-	const verbs: string[] = [];
+	const names: string[] = [];
 	for (const row of folded) {
-		const verb = verbFor(row.name);
-		if (!verbs.includes(verb)) verbs.push(verb);
+		if (!names.includes(row.name)) names.push(row.name);
 	}
-	let summary = `▸ ${verbs.join("、")}`;
+	let summary = `▸ ${names.join(", ")}`;
 	if (folded.length > 1) summary += ` (${folded.length})`;
 	return summary;
 }
