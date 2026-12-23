@@ -424,7 +424,7 @@ function summarizeRows(folded: Row[]): string {
 	for (const row of folded) {
 		if (!names.includes(row.name)) names.push(row.name);
 	}
-	let summary = `▸ ${names.join(", ")}`;
+	let summary = names.join(", ");
 	if (folded.length > 1) summary += ` (${folded.length})`;
 	return summary;
 }
@@ -565,7 +565,19 @@ function renderRowCall(row: Row, theme: any, context: ToolRenderContext): Compon
 		}
 
 		if (context.expanded) {
-			return renderExpandedGroup(group, theme, context);
+			const container = new Container();
+			if (group.rows.length > 1) {
+				container.addChild(
+					new Text(
+						`${theme.fg("accent", "▼")} ${theme.fg("muted", summarizeRows(group.rows))}`,
+						context.outputPad,
+						0,
+					),
+				);
+				container.addChild(new Spacer(1));
+			}
+			container.addChild(renderExpandedGroup(group, theme, context));
+			return container;
 		}
 
 		const start = tailStartIndex(group);
@@ -578,7 +590,7 @@ function renderRowCall(row: Row, theme: any, context: ToolRenderContext): Compon
 			return new Text(formatCompactCall(only, theme) + errorPreview(only, theme), context.outputPad, 0);
 		}
 
-		let text = theme.fg("muted", summarizeRows(folded));
+		let text = `${theme.fg("accent", "▶")} ${theme.fg("muted", summarizeRows(folded))}`;
 		for (const foldedRow of folded) {
 			if (!foldedRow.isError && foldedRow.status !== "error") continue;
 			const errorText = getResultText(foldedRow.result).trim().split("\n")[0];
