@@ -2,12 +2,12 @@
 
 YubiKey 5 NFC を中心に GPG 鍵を管理している。
 
-| Use case | Key capability | Key location |
-| --- | --- | --- |
-| GitHub への push | -（HTTPS + `gh` OAuth） | - |
-| GitHub commit/tag signing | `[S]` signing | ローカル per-device サブキー（Windows keyring） |
-| その他の GPG 暗号 | `[E]` encryption | YubiKey 5 NFC |
-| OpenPGP key management | `[C]` certification | YubiKey 5 NFC |
+| Use case                  | Key capability          | Key location                                    |
+| ------------------------- | ----------------------- | ----------------------------------------------- |
+| GitHub への push          | -（HTTPS + `gh` OAuth） | -                                               |
+| GitHub commit/tag signing | `[S]` signing           | ローカル per-device サブキー（Windows keyring） |
+| その他の GPG 暗号         | `[E]` encryption        | YubiKey 5 NFC                                   |
+| OpenPGP key management    | `[C]` certification     | YubiKey 5 NFC                                   |
 
 GitHub は HTTPS + `gh` の OAuth トークン。
 `[A]` は Windows ネイティブ SSH のバックアップとして残すだけ。

@@ -1,4 +1,4 @@
-_: {
+{ pkgs, ... }: {
   projectRootFile = "flake.nix";
 
   programs.nixfmt.enable = true;
@@ -9,5 +9,15 @@ _: {
       indent_type = "Spaces";
       indent_width = 2;
     };
+  };
+
+  settings.formatter.oxfmt = {
+    command = pkgs.oxfmt;
+    includes = [
+      "*.md"
+      "*.yml"
+      "*.json"
+      "*.ts"
+    ];
   };
 }

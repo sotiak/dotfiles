@@ -4,11 +4,11 @@ WSL 自体を作り直す場合は [WSL-REBUILD.md](WSL-REBUILD.md) を参照。
 
 WSL では、用途ごとに経路を分ける。
 
-| 用途 | 経路 | YubiKey |
-| --- | --- | --- |
-| GitHub への push | HTTPS + `gh` の OAuth トークン | 不要 |
-| Git の commit/tag 署名 | Windows 側 GnuPG のローカル `[S]` | 不要 |
-| VM への SSH | Tailscale SSH | 不要 |
+| 用途                   | 経路                              | YubiKey |
+| ---------------------- | --------------------------------- | ------- |
+| GitHub への push       | HTTPS + `gh` の OAuth トークン    | 不要    |
+| Git の commit/tag 署名 | Windows 側 GnuPG のローカル `[S]` | 不要    |
+| VM への SSH            | Tailscale SSH                     | 不要    |
 
 YubiKey 5 NFC は、phone の FIDO2 / OATH、GPG 鍵のバックアップとして持ち歩く。
 

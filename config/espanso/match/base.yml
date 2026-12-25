@@ -58,4 +58,3 @@ matches:
 
   - trigger: ";;hr"
     replace: "--------------------"
-
