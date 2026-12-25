@@ -31,7 +31,7 @@ sudo apt install -y zsh openssh-server curl
 chsh -s /usr/bin/zsh
 ```
 
-Tailscale
+## Install Tailscale for remote control
 
 ```bash
 curl -fsSL https://tailscale.com/install.sh | sh
@@ -40,9 +40,7 @@ curl -fsSL https://tailscale.com/install.sh | sh
 sudo ip link set tailscale0 mtu 1200
 ```
 
-DSH を Tailscale Serve で配信する場合、tailscaled の状態も作り直される。operator と Serve の設定は [WSL.md](WSL.md) の「DSH Web GUI を Tailscale Serve で見る」に従って入れ直す。
-
-Timezone
+(set Timezone to Asia/Tokyo)
 
 ```bash
 sudo timedatectl set-timezone Asia/Tokyo
