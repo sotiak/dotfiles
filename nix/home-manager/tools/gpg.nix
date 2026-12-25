@@ -17,8 +17,6 @@
     enable = true;
     defaultCacheTtl = 34560000;
     maxCacheTtl = 34560000;
-    extraConfig = ''
-      pinentry-program ${pkgs.lib.getExe pkgs.pinentry-all}
-    '';
+    pinentry.package = pkgs.pinentry-all;
   };
 }
