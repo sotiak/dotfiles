@@ -103,7 +103,7 @@ nix build .#dsh
 
 `pnpm-lock.yaml` が変わった更新では `fetchPnpmDeps` の hash が合わず、ビルドが失敗する。Nix が表示する `got: sha256-...` の値を `nix/packages/dsh/default.nix` の `pnpmDeps` の `hash` に書き換えて、もう一度 `nix build .#dsh` を実行する。手動で直す hash はこの1箇所だけである。
 
-ビルドが通ったら `home-manager switch --flake ~/dotfiles#sotiak@e14-wsl` で `dsh-web` を切り替える。既存の週次 `update-flake-lock` が作る PR にも `dsh-src` の更新が含まれる。
+ビルドが通ったら `home-manager switch --flake ~/dotfiles#sotiak@e14-wsl` で `dsh-web` を切り替える。
 
 ## VM への SSH
 
