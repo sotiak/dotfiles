@@ -26,7 +26,7 @@
     };
   };
 
-  home.activation.miseInstall = lib.hm.dag.entryAfter [ "miseMutableConfig" ] ''
-    run ${lib.getExe config.programs.mise.package} install
+  home.activation.miseInstall = lib.hm.dag.entryAfter [ "miseMutableConfig" "installPackages" ] ''
+    PATH=${config.home.profileDirectory}/bin:$PATH run ${lib.getExe config.programs.mise.package} install
   '';
 }
