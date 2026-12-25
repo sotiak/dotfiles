@@ -245,41 +245,6 @@
         "type": "github"
       }
     },
-    "nixpkgs_3": {
-      "locked": {
-        "lastModified": 1772963539,
-        "narHash": "sha256-9jVDGZnvCckTGdYT53d/EfznygLskyLQXYwJLKMPsZs=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "9dcb002ca1690658be4a04645215baea8b95f31d",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixos-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "paseo": {
-      "inputs": {
-        "nixpkgs": "nixpkgs_3"
-      },
-      "locked": {
-        "lastModified": 1795768981,
-        "narHash": "sha256-40fx9z1QYaMHlRgQcg1W9/2oNl3uiL4gn7WdP3AJPfs=",
-        "owner": "getpaseo",
-        "repo": "paseo",
-        "rev": "5369967b4ddbfb1f5c04a7a36b1b223fb32c4a1c",
-        "type": "github"
-      },
-      "original": {
-        "owner": "getpaseo",
-        "ref": "v0.18.0",
-        "repo": "paseo",
-        "type": "github"
-      }
-    },
     "root": {
       "inputs": {
         "agent-skills": "agent-skills",
@@ -291,7 +256,6 @@
         "modern-web-guidance": "modern-web-guidance",
         "natural-japanese": "natural-japanese",
         "nixpkgs": "nixpkgs_2",
-        "paseo": "paseo",
         "security-audit-skill": "security-audit-skill",
         "treefmt": "treefmt"
       }
