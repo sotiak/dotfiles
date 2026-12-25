@@ -70,13 +70,13 @@
       linuxSystem = "x86_64-linux";
       linuxPkgs = nixpkgs.legacyPackages.${linuxSystem};
 
+      treefmtEval = inputs.treefmt.lib.evalModule linuxPkgs ./nix/treefmt.nix;
+
       mkDevShell =
         system: pkgs:
         import ./nix/devshell.nix {
           inherit inputs pkgs system;
-          formatter = import ./nix/formatter.nix {
-            inherit inputs pkgs;
-          };
+          formatter = treefmtEval.config.build.wrapper;
         };
 
       mkHomeConfiguration =
@@ -109,9 +109,8 @@
 
       devShells.${linuxSystem}.default = mkDevShell linuxSystem linuxPkgs;
 
-      formatter.${linuxSystem} = import ./nix/formatter.nix {
-        inherit inputs;
-        pkgs = linuxPkgs;
-      };
+      formatter.${linuxSystem} = treefmtEval.config.build.wrapper;
+
+      checks.${linuxSystem}.treefmt = treefmtEval.config.build.check self;
     };
 }
