@@ -51,7 +51,11 @@ nix/
   home-manager/                  # shared Home Manager modules
     tools/<package-name>.nix     # a tool lifecycle; removing this file removes the package completely
     tools/packages.nix           # tools that need no settings
-  ...
+    skills/<name>.nix            # agent skill sources, imported automatically
+  packages/                      # local derivations shared by hosts
+  lib.nix                        # helpers shared by modules
+  devshell.nix                   # development shell for this repository
+  treefmt.nix                    # formatter configuration
 config/                          # source files linked by Home Manager and mise (see docs/DOTFILES.md)
 keys/                            # public key material that is safe to keep in the repository
 docs/                            # operational notes for manual procedures
