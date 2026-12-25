@@ -31,7 +31,6 @@ pkgs.mkShellNoCC {
   packages =
     (with pkgs; [
       nixd
-      nil
       statix
       deadnix
     ])
