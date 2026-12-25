@@ -8,6 +8,7 @@
   pkgsStatic,
   pnpm_11,
   pnpmConfigHook,
+  autoPatchelfHook,
   versionCheckHook,
   writableTmpDirAsHomeHook,
   src,
@@ -46,8 +47,15 @@ stdenv.mkDerivation (finalAttrs: {
     pnpm_11
     pnpmConfigHook
     makeWrapper
+    autoPatchelfHook
     writableTmpDirAsHomeHook
   ];
+
+  buildInputs = [ stdenv.cc.cc.lib ];
+
+  # Only the tsrs compiler binary needs patching; the runtime's native
+  # addons are built with Nix's toolchain and already have valid RPATHs.
+  dontAutoPatchelf = true;
 
   patches = [
     ./patches/expose-internals-loader.patch
@@ -63,9 +71,9 @@ stdenv.mkDerivation (finalAttrs: {
   env = {
     DSH_CLIENT_COMMIT_HASH = revision;
     DSH_GATE_CONCURRENCY = "1";
-    # Keep the build on the pure-JavaScript compiler: the optional native
-    # compiler binaries are FHS executables that the Nix sandbox cannot run.
-    DSH_TYPESCRIPT_COMPILER = "typescript6";
+    # The tsrs binary ships with the FHS loader path; preBuild patches it with
+    # autoPatchelf so it runs inside the Nix sandbox.
+    DSH_TYPESCRIPT_COMPILER = "tsrs";
     pnpm_config_manage_package_manager_versions = "false";
     pnpm_config_minimum_release_age = "0";
     pnpm_config_pm_on_fail = "ignore";
@@ -76,6 +84,13 @@ stdenv.mkDerivation (finalAttrs: {
   };
 
   preBuild = ''
+    tsrsBinary=$(find node_modules -path '*/@tsrs/linux-x64-gnu/tsrs' -type f -print -quit)
+    if [ -z "$tsrsBinary" ]; then
+      echo "dsh: the tsrs Linux x64 binary is missing from node_modules" >&2
+      exit 1
+    fi
+    autoPatchelf --no-recurse "$(dirname "$tsrsBinary")"
+
     # The root build:native-system step builds only the host-libc Node-API
     # addon. The deployed platform package also needs the static Landlock
     # launcher and the musl flock addon, so build the complete host target.
