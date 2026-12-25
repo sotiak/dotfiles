@@ -9,7 +9,6 @@ in
 {
   imports = [
     ./agents.nix
-    ./agent-skills.nix
     ./dotfiles.nix
   ]
   ++ importDir ./tools;
