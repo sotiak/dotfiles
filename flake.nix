@@ -67,50 +67,60 @@
       ...
     }:
     let
-      linuxSystem = "x86_64-linux";
-      linuxPkgs = nixpkgs.legacyPackages.${linuxSystem};
+      systems = [
+        "x86_64-linux"
+        "aarch64-darwin"
+      ];
 
-      treefmtEval = inputs.treefmt.lib.evalModule linuxPkgs ./nix/treefmt.nix;
+      forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f system nixpkgs.legacyPackages.${system});
+
+      treefmtEval = pkgs: inputs.treefmt.lib.evalModule pkgs ./nix/treefmt.nix;
 
       mkDevShell =
         system: pkgs:
         import ./nix/devshell.nix {
           inherit inputs pkgs system;
-          formatter = treefmtEval.config.build.wrapper;
+          formatter = (treefmtEval pkgs).config.build.wrapper;
         };
 
       mkHomeConfiguration =
-        modules:
+        system: modules:
         home-manager.lib.homeManagerConfiguration {
-          pkgs = linuxPkgs;
+          pkgs = nixpkgs.legacyPackages.${system};
           extraSpecialArgs = { inherit inputs self; };
           inherit modules;
         };
 
       homeConfigurations = {
-        "sotiak@e14-wsl" = mkHomeConfiguration [ ./nix/hosts/e14-wsl.nix ];
-        "sotiak@g11-wsl" = mkHomeConfiguration [ ./nix/hosts/g11-wsl.nix ];
+        "sotiak@e14-wsl" = mkHomeConfiguration "x86_64-linux" [ ./nix/hosts/e14-wsl.nix ];
+        "sotiak@g11-wsl" = mkHomeConfiguration "x86_64-linux" [ ./nix/hosts/g11-wsl.nix ];
       };
     in
     {
       inherit homeConfigurations;
 
-      # nix-diff-action only accepts attribute paths made of plain identifiers,
-      # and the profile names contain "@". Expose the activation packages under
-      # plain names so the flake.lock update PR can diff what they install.
-      packages.${linuxSystem} = {
-        dsh = linuxPkgs.callPackage ./nix/packages/dsh {
-          src = inputs.dsh-src;
-          revision = inputs.dsh-src.rev;
-        };
-        activation-e14-wsl = homeConfigurations."sotiak@e14-wsl".activationPackage;
-        activation-g11-wsl = homeConfigurations."sotiak@g11-wsl".activationPackage;
-      };
+      packages = forAllSystems (
+        system: pkgs:
+        nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
+          dsh = pkgs.callPackage ./nix/packages/dsh {
+            src = inputs.dsh-src;
+            revision = inputs.dsh-src.rev;
+          };
+        }
+      );
 
-      devShells.${linuxSystem}.default = mkDevShell linuxSystem linuxPkgs;
+      devShells = forAllSystems (
+        system: pkgs: {
+          default = mkDevShell system pkgs;
+        }
+      );
 
-      formatter.${linuxSystem} = treefmtEval.config.build.wrapper;
+      formatter = forAllSystems (_: pkgs: (treefmtEval pkgs).config.build.wrapper);
 
-      checks.${linuxSystem}.treefmt = treefmtEval.config.build.check self;
+      checks = forAllSystems (
+        _: pkgs: {
+          treefmt = (treefmtEval pkgs).config.build.check self;
+        }
+      );
     };
 }
