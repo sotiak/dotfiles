@@ -17,6 +17,7 @@
       wget
 
       # Development
+      clang # linker for Rust and native modules
       ghalint
       gh
       ghq
@@ -24,10 +25,6 @@
       betterleaks
       devenv
       pinact
-
-      # Languages
-      clang
-      rustup
 
       # Misc
       ast-grep

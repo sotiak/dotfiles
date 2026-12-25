@@ -20,6 +20,7 @@
       node = "24";
       "npm:skills" = "latest";
       pnpm = "latest";
+      rust = "stable";
       uv = "latest";
       zig = "latest";
     };
