@@ -49,75 +49,15 @@ stdenv.mkDerivation (finalAttrs: {
     writableTmpDirAsHomeHook
   ];
 
+  patches = [
+    ./patches/expose-internals-loader.patch
+    ./patches/client-bundle-determinism.patch
+  ];
+
   postPatch = ''
     substituteInPlace packages/terminal/terminal-bash/src/config.ts \
       --replace-fail "export const DEFAULT_BASH_SHELL = '/bin/bash'" \
       "export const DEFAULT_BASH_SHELL = '${lib.getExe bashInteractive}'"
-
-    # nixpkgs' Node is toolchain-built, which node-addon-require-builtin's
-    # prebuilt addon does not recognize. Prefer the internals exposed by
-    # --expose-internals, falling back to the addon. HMR and the inspector
-    # worker need the same flag propagation.
-    substituteInPlace packages/boot/app-boot/src/profile-resolution/resolver.ts \
-      --replace-fail "addon.requireBuiltin(" "requireInternal(" \
-      --replace-fail \
-        "  const addon = require('node-addon-require-builtin') as { requireBuiltin(moduleId: string): unknown }" \
-        "  // --expose-internals reaches the same internals as the native addon, whose
-      // prebuilt binary only accepts an allowlist of upstream Node builds.
-      const requireInternal = (moduleId: string): unknown => {
-        if (process.execArgv.includes('--expose-internals')) {
-          try {
-            return require(moduleId)
-          } catch (_error) {
-            // An internal the runtime keeps private falls through to the addon.
-          }
-        }
-        return (require('node-addon-require-builtin') as { requireBuiltin(moduleId: string): unknown }).requireBuiltin(moduleId)
-      }"
-
-    substituteInPlace packages/boot/hmr/src/package-manifest.ts \
-      --replace-fail \
-      "  const realm = requireInternal('internal/bootstrap/realm') as { internalBinding(id: 'modules'): PackageBinding }" \
-      "  // bootstrap/realm stays private under --expose-internals, but test/binding exposes the same binding.
-      const realm = requireInternal(process.execArgv.includes('--expose-internals')
-        ? 'internal/test/binding' : 'internal/bootstrap/realm') as { internalBinding(id: 'modules'): PackageBinding }"
-
-    substituteInPlace packages/experimental/inspector/src/host/bridge/controller.ts \
-      --replace-fail \
-      "    execArgv: []," \
-      "    execArgv: process.execArgv.includes('--expose-internals') ? ['--expose-internals'] : [],"
-
-    # Absolute CSS virtual module IDs make the client bundles depend on the
-    # build directory. Use repository-relative IDs so Nix builds are
-    # reproducible.
-    substituteInPlace packages/client/tsdown.client.ts \
-      --replace-fail \
-      "return (source.endsWith(INLINE_CSS_QUERY) ? INLINE_CSS_VIRTUAL_PREFIX : CSS_VIRTUAL_PREFIX) + resolved + CSS_VIRTUAL_SUFFIX" \
-      "return (source.endsWith(INLINE_CSS_QUERY) ? INLINE_CSS_VIRTUAL_PREFIX : CSS_VIRTUAL_PREFIX) + relative(REPOSITORY_ROOT, resolved) + CSS_VIRTUAL_SUFFIX" \
-      --replace-fail \
-      "const file = virtualId.slice((inline ? INLINE_CSS_VIRTUAL_PREFIX : CSS_VIRTUAL_PREFIX).length, -CSS_VIRTUAL_SUFFIX.length)" \
-      "const file = resolvePath(REPOSITORY_ROOT, virtualId.slice((inline ? INLINE_CSS_VIRTUAL_PREFIX : CSS_VIRTUAL_PREFIX).length, -CSS_VIRTUAL_SUFFIX.length))" \
-      --replace-fail \
-      "return CSS_VIRTUAL_PREFIX + abs + CSS_VIRTUAL_SUFFIX" \
-      "return CSS_VIRTUAL_PREFIX + relative(REPOSITORY_ROOT, abs) + CSS_VIRTUAL_SUFFIX" \
-      --replace-fail \
-      "const fileId = virtualId.slice(CSS_VIRTUAL_PREFIX.length, -CSS_VIRTUAL_SUFFIX.length)" \
-      "const fileId = resolvePath(REPOSITORY_ROOT, virtualId.slice(CSS_VIRTUAL_PREFIX.length, -CSS_VIRTUAL_SUFFIX.length))" \
-      --replace-fail \
-      "return INLINE_CSS_VIRTUAL_PREFIX + abs + CSS_VIRTUAL_SUFFIX" \
-      "return INLINE_CSS_VIRTUAL_PREFIX + relative(REPOSITORY_ROOT, abs) + CSS_VIRTUAL_SUFFIX" \
-      --replace-fail \
-      "const fileId = virtualId.slice(INLINE_CSS_VIRTUAL_PREFIX.length, -CSS_VIRTUAL_SUFFIX.length)" \
-      "const fileId = resolvePath(REPOSITORY_ROOT, virtualId.slice(INLINE_CSS_VIRTUAL_PREFIX.length, -CSS_VIRTUAL_SUFFIX.length))" \
-      --replace-fail \
-      "return GLOBAL_CSS_VIRTUAL_PREFIX + abs + CSS_VIRTUAL_SUFFIX" \
-      "return GLOBAL_CSS_VIRTUAL_PREFIX + relative(REPOSITORY_ROOT, abs) + CSS_VIRTUAL_SUFFIX" \
-      --replace-fail \
-      "const fileId = virtualId.slice(GLOBAL_CSS_VIRTUAL_PREFIX.length, -CSS_VIRTUAL_SUFFIX.length)" \
-      "const fileId = resolvePath(REPOSITORY_ROOT, virtualId.slice(GLOBAL_CSS_VIRTUAL_PREFIX.length, -CSS_VIRTUAL_SUFFIX.length))" \
-      --replace-fail \
-      "return prefix === undefined ? id : id.slice(prefix.length, -CSS_VIRTUAL_SUFFIX.length)" \
-      "return prefix === undefined ? id : resolvePath(REPOSITORY_ROOT, id.slice(prefix.length, -CSS_VIRTUAL_SUFFIX.length))"
   '';
 
   env = {
