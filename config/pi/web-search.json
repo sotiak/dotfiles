@@ -1,4 +1,5 @@
 {
+  "openaiSearchModel": "gpt-6-luna",
   "openaiSearchProviders": ["openai"],
   "searchRouting": {
     "providers": ["openai", "ollama", "exa"],
