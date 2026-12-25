@@ -1,4 +1,8 @@
 {
-  "provider": "openai",
-  "openaiSearchProviders": ["openai"]
+  "openaiSearchProviders": ["openai"],
+  "searchRouting": {
+    "providers": ["openai", "ollama", "exa"],
+    "useCurrentModel": false,
+    "fallbackOn": ["unsupported", "transient", "quota", "network", "invalid-response"]
+  }
 }

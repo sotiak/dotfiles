@@ -1,6 +1,5 @@
 {
   inputs,
-  lib,
   pkgs,
   ...
 }:
@@ -16,11 +15,6 @@ let
 in
 {
   home.packages = [ agent-browser ];
-
-  programs.mcp.servers.agent-browser = {
-    command = lib.getExe agent-browser;
-    args = [ "mcp" ];
-  };
 
   programs.agent-skills = {
     sources.agent-browser = {

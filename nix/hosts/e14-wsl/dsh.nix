@@ -1,4 +1,9 @@
-{ pkgs, self, ... }:
+{
+  config,
+  pkgs,
+  self,
+  ...
+}:
 let
   dsh = self.packages.${pkgs.stdenv.hostPlatform.system}.dsh;
 
@@ -17,6 +22,9 @@ in
 
     Service = {
       ExecStart = "${dsh}/bin/dsh web --host 127.0.0.1 --port 3080 --public-url ${publicUrl} --trusted-host ${publicHost} --no-open";
+      Environment = [
+        "PATH=${config.home.profileDirectory}/bin:/nix/var/nix/profiles/default/bin:/usr/local/bin:/usr/bin:/bin:${config.home.homeDirectory}/.local/share/mise/shims"
+      ];
       Restart = "on-failure";
       RestartSec = 2;
     };

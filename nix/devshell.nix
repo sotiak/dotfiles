@@ -34,7 +34,6 @@ pkgs.mkShellNoCC {
       nil
       statix
       deadnix
-      mcp-nixos
     ])
     ++ preCommitCheck.enabledPackages;
 

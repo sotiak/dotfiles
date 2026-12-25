@@ -25,7 +25,7 @@ in
       Environment = [
         "PASEO_HOME=${config.home.homeDirectory}/.paseo"
         "PASEO_LISTEN=127.0.0.1:6767"
-        "PATH=${config.home.profileDirectory}/bin:/nix/var/nix/profiles/default/bin:/usr/local/bin:/usr/bin:/bin"
+        "PATH=${config.home.profileDirectory}/bin:/nix/var/nix/profiles/default/bin:/usr/local/bin:/usr/bin:/bin:${config.home.homeDirectory}/.local/share/mise/shims"
       ];
 
       Restart = "on-failure";
