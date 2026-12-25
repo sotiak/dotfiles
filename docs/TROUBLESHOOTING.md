@@ -50,7 +50,6 @@ git remote -v
 - `credential.https://github.com.helper` が `!gh auth git-credential` ならよい
 - remote が `https://github.com/...` ならよい
 - 失敗したら `gh auth login -h github.com -p https -w`
-- paseo から失敗する場合は `~/.config/gh/hosts.yml` の権限と `HOME` を確認する
 
 ## Tailscale SSH が拒否される
 

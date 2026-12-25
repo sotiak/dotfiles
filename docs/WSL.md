@@ -30,7 +30,6 @@ git ls-remote origin HEAD      # 認証確認
 ```
 
 - PAT ではない。不要になったら `gh auth logout` で失効する
-- paseo 配下のエージェントも `~/.config/gh/hosts.yml` と `gh` ヘルパーを使う
 - GitHub の SSH 鍵はフォールバックとして残してよい。WSL の git は使わない
 
 ## Git 署名
@@ -135,15 +134,3 @@ cat /proc/sys/fs/binfmt_misc/WSLInterop
 
 WSLInterop は WSL が登録する。消えた場合は `wsl --shutdown` で再起動する。
 `/etc/wsl.conf` の `[boot] protectBinfmt` は既定のまま触らない。
-
-## 旧経路
-
-以下は削除済み。
-
-- Windows OpenSSH agent の relay（`socat` + `npiperelay`）
-- `usbip` / `pcscd` / `pcsc-tools`
-- FIDO2 の SSH 鍵 / `SSH_SK_HELPER`
-- WSL の gpg-agent SSH support
-
-`~/.ssh/agent.sock` や古い `~/.ssh/config` の symlink が残っていれば削除する。
-WSL の `gpg --card-status` は失敗してよい。カード操作は Windows 側 gpg で行う。
