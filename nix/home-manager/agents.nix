@@ -1,13 +1,14 @@
-{ inputs, link, ... }:
+{
+  inputs,
+  lib,
+  link,
+  ...
+}:
 let
-  importSkills = map (f: ./skills + "/${f}") (
-    builtins.filter (f: builtins.match ".*\\.nix" f != null) (
-      builtins.attrNames (builtins.readDir ./skills)
-    )
-  );
+  inherit (import ../lib.nix { inherit lib; }) importModules;
 in
 {
-  imports = [ inputs.agent-skills.homeManagerModules.default ] ++ importSkills;
+  imports = [ inputs.agent-skills.homeManagerModules.default ] ++ importModules ./skills;
 
   # Shared by DSH, Pi, and other agents that read the user-level chain.
   home.file.".agents/AGENTS.md".source = link "agents/AGENTS.md";

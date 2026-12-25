@@ -1,17 +1,13 @@
-{ ... }:
+{ lib, ... }:
 let
-  importDir =
-    dir:
-    map (f: dir + "/${f}") (
-      builtins.filter (f: builtins.match ".*\\.nix" f != null) (builtins.attrNames (builtins.readDir dir))
-    );
+  inherit (import ../lib.nix { inherit lib; }) importModules;
 in
 {
   imports = [
     ./agents.nix
     ./dotfiles.nix
   ]
-  ++ importDir ./tools;
+  ++ importModules ./tools;
 
   xdg.enable = true;
 

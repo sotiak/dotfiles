@@ -1,16 +1,13 @@
-{ pkgs, ... }:
+{
+  lib,
+  pkgs,
+  ...
+}:
 let
-  importDir =
-    dir:
-    if builtins.pathExists dir then
-      map (f: dir + "/${f}") (
-        builtins.filter (f: builtins.match ".*\\.nix" f != null) (builtins.attrNames (builtins.readDir dir))
-      )
-    else
-      [ ];
+  inherit (import ../lib.nix { inherit lib; }) importModules;
 in
 {
-  imports = [ ../home-manager/default.nix ] ++ importDir ./e14-wsl;
+  imports = [ ../home-manager/default.nix ] ++ importModules ./e14-wsl;
 
   # Ubuntu (WSL) is not NixOS, so Home Manager has to add the Nix profile to the
   # XDG data dirs, pick up the distribution's zsh fpath, and source the Nix
