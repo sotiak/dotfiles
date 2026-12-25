@@ -22,10 +22,6 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    sops-nix = {
-      url = "github:Mic92/sops-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     paseo.url = "github:getpaseo/paseo/v0.18.0";
     git-hooks = {
       url = "github:cachix/git-hooks.nix";

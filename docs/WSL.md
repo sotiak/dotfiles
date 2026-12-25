@@ -8,11 +8,9 @@ WSL では、用途ごとに経路を分ける。
 | --- | --- | --- |
 | GitHub への push | HTTPS + `gh` の OAuth トークン | 不要 |
 | Git の commit/tag 署名 | Windows 側 GnuPG のローカル `[S]` | 不要 |
-| SOPS の復号 | age のローカル鍵 | 不要 |
 | VM への SSH | Tailscale SSH | 不要 |
 
 YubiKey 5 NFC は、phone の FIDO2 / OATH、GPG 鍵のバックアップとして持ち歩く。
-開発マシンの GitHub・署名・SOPS・VM SSH では使わない。5C Nano も使わない。
 
 ## GitHub は HTTPS
 
@@ -35,7 +33,7 @@ git ls-remote origin HEAD      # 認証確認
 - paseo 配下のエージェントも `~/.config/gh/hosts.yml` と `gh` ヘルパーを使う
 - GitHub の SSH 鍵はフォールバックとして残してよい。WSL の git は使わない
 
-## Git 署名と SOPS
+## Git 署名
 
 Git 署名は Windows 側 GnuPG のローカル `[S]` サブキー。
 
@@ -47,27 +45,6 @@ git config --show-origin --get user.signingkey
 - `gpg.program` は `/mnt/c/Program Files/GnuPG/bin/gpg.exe`
 - PIN は Windows gpg-agent がキャッシュする（`default-cache-ttl 34560000`）
 - YubiKey は不要。タッチも不要
-
-SOPS は age のローカル鍵。secret は `home-infra` リポジトリにある。
-
-```bash
-cd ~/repositories/github.com/sotiak/home-infra
-sops --decrypt secrets/example.yaml
-```
-
-- 鍵は `~/.config/sops/age/keys.txt`（mode 600）
-- `SOPS_AGE_KEY_FILE` は `~/.config/sops/age/keys.txt`
-- `home-infra/.sops.yaml` に WSL の age 公開鍵を登録済み
-- 既存の PGP secret は、5 NFC を Windows に挿した状態で一度だけ移行する
-
-```bash
-cd ~/repositories/github.com/sotiak/home-infra
-SOPS_GPG_EXEC='/mnt/c/Program Files/GnuPG/bin/gpg.exe' \
-  sops updatekeys secrets/example.yaml
-```
-
-移行後は 5 NFC を挿さなくてよい。
-macOS の age 公開鍵を `home-infra/.sops.yaml` に追加したら、`pgp:` の recipient は外す。
 
 ## DSH Web GUI を Tailscale Serve で見る
 
@@ -143,14 +120,9 @@ ssh monitoring-01
 
 ## YubiKey 5 NFC
 
-開発マシンでは使わない。持ち歩き用。
-
 - phone の FIDO2 / passkey（NFC）
 - OATH / OTP
 - GPG 鍵のバックアップ（`[C]` / `[E]` / `[A]`）
-
-SOPS と GitHub と Git 署名では使わない。
-5C Nano は使わない。
 
 ## 前提: WSLInterop
 

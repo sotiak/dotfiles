@@ -6,13 +6,11 @@ YubiKey 5 NFC を中心に GPG 鍵を管理している。
 | --- | --- | --- |
 | GitHub への push | -（HTTPS + `gh` OAuth） | - |
 | GitHub commit/tag signing | `[S]` signing | ローカル per-device サブキー（Windows keyring） |
-| SOPS の復号 | -（age） | `~/.config/sops/age/keys.txt` |
 | その他の GPG 暗号 | `[E]` encryption | YubiKey 5 NFC |
 | OpenPGP key management | `[C]` certification | YubiKey 5 NFC |
 
-GitHub の SSH authentication には `[A]` を使わない。GitHub は HTTPS + `gh` の OAuth トークン。
+GitHub は HTTPS + `gh` の OAuth トークン。
 `[A]` は Windows ネイティブ SSH のバックアップとして残すだけ。
-5C Nano は使わない。
 
 GnuPG home は XDG data directory に置く。
 
@@ -24,7 +22,7 @@ GnuPG home は XDG data directory に置く。
 
 - Git commit/tag 署名用のローカル `[S]` サブキーを置く。
 - 端末ごとに別の署名サブキーを持たせる。端末をなくした場合は、その端末の署名サブキーだけを失効する。
-- YubiKey 5 NFC の `[C]` / `[E]` / `[A]` はバックアップ・その他の暗号用。開発マシンの GitHub / 署名 / SOPS では使わない。
+- YubiKey 5 NFC の `[C]` / `[E]` / `[A]` はバックアップ・その他の暗号用。
 
 WSL の Git 署名は Windows 側 Gpg4win を呼ぶ。
 
@@ -45,28 +43,6 @@ WSL では Windows 側の GnuPG を使う。WSL 側の `gpg` は公開鍵の確�
 
 - `gpg --card-status` は WSL では失敗してよい。
 - カード操作は Windows 側 `gpg.exe` で行う。5 NFC を Windows に挿す。
-- SOPS は age。GPG `[E]` は使わない。
-
-## SOPS は age
-
-SOPS の復号には age のローカル鍵を使う。secret は `home-infra` リポジトリにある。
-
-```plaintext
-~/.config/sops/age/keys.txt
-```
-
-- `home-infra/.sops.yaml` に WSL の age 公開鍵を登録済み
-- macOS の age 公開鍵を追加したら `pgp:` の recipient を外す
-- `sops.age.keyFile` と `SOPS_AGE_KEY_FILE` は `~/.config/sops/age/keys.txt`
-- 既存の PGP secret は、5 NFC を Windows に挿した状態で一度だけ移行する
-
-```bash
-cd ~/repositories/github.com/sotiak/home-infra
-SOPS_GPG_EXEC='/mnt/c/Program Files/GnuPG/bin/gpg.exe' \
-  sops updatekeys secrets/example.yaml
-```
-
-移行後は 5 NFC を挿さなくてよい。`SOPS_GPG_EXEC` は移行時だけ使う。
 
 ## GitHub で使うもの
 
@@ -105,7 +81,6 @@ gpg --armor --export 30B3D66B945D4F401B63338C0D24BF6D3FBDACB0 > github-gpg-publi
 - GPG `[C]` / `[A]` のバックアップ
 
 GPG `[E]` を使うときだけ 5 NFC を Windows に挿す。UIF off + PIN キャッシュでタッチは不要。
-SOPS では使わない。
 
 ## バックアップ
 
@@ -117,7 +92,6 @@ SOPS では使わない。
   - 主キーを失効するための証明書。鍵漏洩時などに使う。
 
 端末用署名サブキーの秘密鍵は基本バックアップせず、割とカジュアルに失効・再発行する。
-age の秘密鍵 `~/.config/sops/age/keys.txt` は別途バックアップする。
 
 ## 端末移行時
 
@@ -144,11 +118,3 @@ gpg --quick-add-key 30B3D66B945D4F401B63338C0D24BF6D3FBDACB0 ed25519 sign never
 ```
 
 新しい `[S]` サブキーが追加され、`>` が付いていなければ、その端末上に秘密サブキーがある。
-
-SOPS 用の age 鍵は端末ごとに作る。
-
-```plaintext
-age-keygen -o ~/.config/sops/age/keys.txt
-```
-
-公開鍵を `.sops.yaml` の `age:` に追加する。

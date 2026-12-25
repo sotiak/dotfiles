@@ -1,7 +1,3 @@
-## Backup files
-
-- ~/.config/sops/age/keys.txt
-
 ## Install Ubuntu
 
 ```powershell

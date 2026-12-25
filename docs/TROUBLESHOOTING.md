@@ -52,24 +52,6 @@ git remote -v
 - 失敗したら `gh auth login -h github.com -p https -w`
 - paseo から失敗する場合は `~/.config/gh/hosts.yml` の権限と `HOME` を確認する
 
-## SOPS の復号が失敗する
-
-age のローカル鍵を使う。secret は `home-infra` リポジトリにある。
-
-```bash
-cd ~/repositories/github.com/sotiak/home-infra
-cat ~/.config/sops/age/keys.txt
-echo "$SOPS_AGE_KEY_FILE"
-sops --decrypt secrets/example.yaml
-```
-
-- `home-infra/.sops.yaml` の `age:` に WSL の公開鍵があるか
-- `SOPS_AGE_KEY_FILE` が `~/.config/sops/age/keys.txt` を指しているか
-- `secrets/monitoring.yaml` は monitoring VM の host key のみ。WSL では復号できない
-- 既存の PGP secret を移行していない場合は、5 NFC を Windows に挿して
-  `SOPS_GPG_EXEC='/mnt/c/Program Files/GnuPG/bin/gpg.exe' sops updatekeys ...`
-- 移行後は 5 NFC も `SOPS_GPG_EXEC` も不要
-
 ## Tailscale SSH が拒否される
 
 ```
@@ -94,8 +76,7 @@ WSL の `gpg --card-status` は失敗してよい。
 "/mnt/c/Program Files/GnuPG/bin/gpg.exe" --card-status
 ```
 
-5 NFC を Windows に挿す。5C Nano は使わない。
-SOPS と GitHub と Git 署名では 5 NFC を挿さない。
+5 NFC を Windows に挿す。
 
 ## 旧経路の残骸
 
