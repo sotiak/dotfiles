@@ -17,7 +17,7 @@
       bun = "latest";
       deno = "latest";
       go = "latest";
-      node = "24";
+      node = "26";
       "npm:skills" = "latest";
       pnpm = "latest";
       rust = "stable";
